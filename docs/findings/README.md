@@ -1,0 +1,20 @@
+# Findings log
+
+One file per experiment or finding: `YYYY-MM-DD-short-name.md`. Keep it short; copy this template.
+
+```markdown
+# <title>
+- **Who / date:**
+- **Branch / commit:**
+- **Config / notebook:**
+- **Question:** what were we trying to find out?
+- **Setup:** model, seeds, steps, scale, λ's, data …
+- **Result:** numbers (table) + 2–4 example images (link to Drive)
+- **Takeaway:** what we conclude, what we do next
+```
+
+## Index
+
+| Date | Finding | Who |
+|---|---|---|
+| 2026-10 | Pilot (proposal Table I): angry/sad make faces older; sad recognized 0/60 | all |
