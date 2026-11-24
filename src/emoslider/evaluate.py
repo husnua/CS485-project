@@ -160,7 +160,7 @@ def table1(summary: pd.DataFrame) -> str:
     t = s.pivot_table(index="row", columns="col", values="val", aggfunc="first")
     rec = s.groupby("row")["recognized"].mean().map(lambda v: f"{v:.0%}")
     t["recognized"] = rec
-    return t.to_markdown()
+    return t.to_markdown(disable_numparse=True)  # keep the "+" signs
 
 
 def main():
