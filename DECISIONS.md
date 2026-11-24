@@ -6,21 +6,24 @@ under **Decision:** and keep the item here (so we remember *why*).
 ## Organisation
 
 **D1 — Deadlines.** What are the dates of the progress report, final report, presentation/demo?
-The roadmap weeks are relative until we know this.
-*Decision:*
+*Decision (24 Nov):* Finish ~88% by **Sunday 29 Nov 2026** and get feedback. Roadmap rewritten as a 5-day sprint.
+Still open: official dates of the final report and presentation.
 
 **D2 — Repo access.** Repo is private (`husnua/CS485-project`). Everyone sends their GitHub username to be added as
 collaborator. Should the repo become public at the end (portfolio)? Does the instructor/TA need access?
-*Decision:*
+*Decision (24 Nov):* Hüsnü handles adding collaborators.
 
 **D3 — Where large files live.** Images, LoRA checkpoints, datasets cannot go into git.
 Options: shared Google Drive folder (easy with Colab) · Hugging Face Hub org (versioned) · both.
-*Suggested:* Drive for images/datasets, HF Hub (private) for checkpoints.
-*Decision:*
+*Decision (24 Nov):* Images and datasets on the shared **Google Drive**. Checkpoints: Drive during the sprint
+(Colab mounts it directly); final angry/sad slider LoRAs (a few MB each) attached to a **GitHub Release**, not
+committed to git history. Drive folder link: _TBD_.
 
 **D4 — Compute & budget.** Who buys Colab Pro, how many accounts, how many compute units per phase?
 Training needs L4/A100; generation & testing can run on T4.
-*Decision:*
+*Decision (24 Nov):* No forced purchase. Hüsnü's laptop (RTX 3070, 8 GB) for generation, evaluation, debugging and
+vanilla sliders; Colab (Hüsnü's Google AI Pro access if it includes a Colab Pro tier, otherwise free T4 16 GB) for
+training with the new loss. Buy Colab Pro compute units only if Thu 26 memory/time measurements show T4 is too slow.
 
 **D5 — Codebase.** Fork the official `rohitgandikota/sliders` repo, or write our own small trainer with
 `diffusers` + `peft` and copy the slider loss? Our loss and `g(t)·M` need deep changes either way.
@@ -42,7 +45,7 @@ face-recognition model (e.g. FaceNet / AdaFace). Which one?
 
 **D8 — AU model & face crop in training.** Is LibreFace usable with gradients on decoded x̂? If not, fallback
 (OpenGraphAU, or expression-classifier logit). Face crop: fixed box from the neutral image vs. differentiable alignment.
-Set a go/no-go date (end of Phase 3).
+Go/no-go: Thu 26 Nov evening.
 *Decision:*
 
 **D9 — Sad slider source & FACES.** Try text slider first; if it fails, image-based slider with 4–6 pairs.
