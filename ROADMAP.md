@@ -82,9 +82,9 @@ One script: `images/ → results table`, so every method is judged the same way.
 
 - [x] Own trainer in `src/` (no fork, D5): `train_slider.py` + `lora.py`; official repo only as reference for L_CS
 - [x] Angry slider (text): trained + evaluated on validation seeds — ages faces more than the prompt (docs/findings/2026-11-24-vanilla-angry-slider.md)
-- [~] Sad slider (text) with muscle-description prompt (“mouth corners pulled down, inner eyebrows raised”) — training
-- [ ] If sad text slider fails (AU1/AU15 not up, classifier still 0/60): image-based slider with 4–6 neutral/sad pairs from KDEF (fallback: hand-picked SD1.5 pairs) — D9
-- [ ] Concept Sliders with and without “preserve” words (baseline)
+- [x] Sad slider (text) with muscle-description prompt — **fails** (2–8% recognized, changes skin tone/clothes): docs/findings/2026-11-25-vanilla-sad-and-simple-sliders.md
+- [ ] If sad text slider fails (AU1/AU15 not up, classifier still 0/60): image-based slider with 4–6 neutral/sad pairs from KDEF (fallback: hand-picked SD1.5 pairs) — D9 — trainer ready (`train_image_slider.py`, `configs/sliders/image_sad.yaml`), KDEF registration sent, waiting for the mail
+- [x] Concept Sliders with and without “preserve” words (baseline) — without kept words ages less but removes clothes / changes skin tone
 - [~] Generate training set: neutral SD1.5 portraits, W/M, ages 20–70 **except 25/45/65**, non-test seeds — `train_data.py`
 - **Milestone M2:** vanilla sliders evaluated at scales 0.5 / 1 / 1.5 → confirms the problem exists for sliders too.
 

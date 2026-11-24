@@ -76,6 +76,11 @@ training set, and installs with one pip command.
 - Note: KDEF actors are 20–30 years old, so KDEF can only show *what sad muscles look like*, not age effects — the
   optional "real faces + age" analysis from the proposal is dropped.
 
+*Update (25 Nov):* text sad slider failed → KDEF route. Registration sent with Hüsnü's Bilkent address (his OK).
+KDEF terms read: non-commercial research only; **no redistribution in any form without written consent** (so KDEF
+stays on one local machine, not on the shared Drive — the team shares only the trained slider); not in apps/web
+services; cite Lundqvist, Flykt & Öhman (1998); KDEF image ids in any figure (safer: no KDEF faces in the report).
+
 **D10 — Mask M at inference.**
 *Decision (24 Nov):* **(a) two-pass**: generate the slider-off image with the same prompt and seed (we generate it
 anyway as the reference for evaluation), run BiSeNet on it, take face classes without hair/neck/clothes, dilate a
