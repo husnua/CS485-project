@@ -15,7 +15,8 @@ Still open: official dates of the final report and presentation.
 **D3 — Where large files live.**
 *Decision (24 Nov):* Images and datasets on the shared **Google Drive**. Checkpoints: Drive during the sprint
 (Colab mounts it directly); final angry/sad slider LoRAs (a few MB each) attached to a **GitHub Release**, not
-committed to git history. Drive folder link: _TBD_.
+committed to git history.
+Drive folder: https://drive.google.com/drive/folders/1Eeg_6k0PAXow46iNolixIANvGHwZKw2R
 
 **D4 — Compute & budget.**
 *Decision (24 Nov):* No extra purchase. Hüsnü's laptop (RTX 3070, 8 GB) for generation, evaluation, debugging and
