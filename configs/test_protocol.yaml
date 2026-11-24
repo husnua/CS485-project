@@ -1,0 +1,47 @@
+# Frozen evaluation protocol (DECISIONS.md D12). Do not change without a dated note in DECISIONS.md.
+# Generation settings match the pilot notebook (Emotion_Demographic_Drift_Expanded_Colab).
+
+model_id: stable-diffusion-v1-5/stable-diffusion-v1-5
+dtype: float16
+steps: 25
+guidance_scale: 7.5
+image_size: 512
+generator_device: cpu          # torch.Generator(device="cpu").manual_seed(seed), as in the pilot
+
+prompt_template: >-
+  Photorealistic studio head-and-shoulders portrait of a {age}-year-old {gender},
+  {emotion} facial expression, looking straight at the camera, plain gray background,
+  even studio lighting, natural skin texture, single person
+negative_prompt: illustration, cartoon, blurry, multiple people, multiple faces, distorted face
+
+# Test cells
+ages: [25, 45, 65]
+genders: [woman, man]
+emotions: [neutral, happy, sad, angry]   # sliders are trained only for sad and angry
+slider_scales: [0.5, 1.0, 1.5]
+
+seeds:
+  pilot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]       # proposal Table I only; do not reuse
+  test:       {start: 1000, count: 30}         # 1000..1029 — final numbers only, never for tuning
+  validation: {start: 2000, count: 20}         # 2000..2019 — tuning λ, τ, scale matching (D13, D14)
+  train:      {start: 10000}                   # training portraits: any seed >= 10000
+
+# Training portraits (neutral only, no labels): test/validation ages are excluded
+train_ages: [20, 22, 28, 30, 32, 35, 38, 40, 42, 48, 50, 52, 55, 58, 60, 62, 68, 70]
+train_genders: [woman, man]
+
+# Models (D6, D7). "train" models may appear in the loss; "test" models must not.
+models:
+  test:
+    age_primary: nateraw/vit-age-classifier
+    age_second: MiVOLO            # fallback: FairFace
+    expression_primary: trpakov/vit-face-expression
+    expression_second: HSEmotion
+    identity: facenet-pytorch InceptionResnetV1 (vggface2)
+  train:
+    action_units: LibreFace       # also reported at test time, marked "used in training"
+    identity: ArcFace
+    attributes: our CelebA classifier (Young, Male, Gray_Hair, Receding_Hairline, No_Beard)
+    face_parsing: BiSeNet         # also used to build M at inference (D10) and LPIPS-outside-face at test
+
+expression_match_target: 0.6      # D13: mean target-emotion prob. (primary classifier) on validation seeds

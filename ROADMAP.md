@@ -16,10 +16,10 @@
 | **Sun 29** | Results tables + qualitative grid + report draft (method, setup, results, limitations) → **send for feedback.** | all |
 
 **What "88%" means here (left for after feedback):** full λ tuning grid, remaining ablations (M only, g(t) learned vs. fixed),
-human study with enough raters, image-based sad slider if the text one works, FACES experiments, polishing the report.
+human study with enough raters, image-based sad slider if the text one works, polishing the report.
 
-**Cut order if a day slips (D16):** learned g(t) → fixed start step; background LPIPS term; image-based sad slider;
-human study moves after feedback.
+**If a day slips (D16):** no formal cut list — keep going in priority order (eval → vanilla sliders → loss terms → new loss →
+`g(t)·M` → ablations → human study); whatever is unfinished on Sunday is reported as "after feedback".
 
 ## Big picture
 
@@ -65,9 +65,9 @@ within GPU memory. Phase 3 must answer this early.
 - [ ] Shared storage for images/checkpoints (Drive folder or HF Hub org) — D3
 - [ ] Colab Pro accounts / budget sorted — D4
 - [ ] Move pilot notebooks into `notebooks/` (outputs cleared), extract shared code into `src/`
-- [ ] Apply for FACES database access now (approval takes time) — D9
+- [ ] One person accepts KDEF terms and puts it on Drive (only needed if the sad text slider fails) — D9
 - [ ] Freeze the **test protocol**: 30 new test seeds, 6 cells (25/45/65 × W/M), 4 expressions, 25 steps, CFG 7.5,
-      512 px. Write seeds to `configs/test_protocol.yaml` and never train on them — D12
+      512 px. Write seeds to `configs/test_protocol.yaml` and never train on them — D12 ✅ done
 
 ## Phase 1 — Evaluation pipeline + training-free baselines (Wed 25 – Thu 26) · Stream A
 
@@ -75,25 +75,25 @@ One script: `images/ → results table`, so every method is judged the same way.
 
 - [ ] Generation script (prompt × seed × method × slider scale) with fixed configs
 - [ ] Metrics
-  - [ ] Age: ViT age classifier (pilot) + **second age model** (test-only) — D6
+  - [ ] Age: ViT age classifier (pilot) + **second age model** (test-only): MiVOLO, fallback FairFace — D6
   - [ ] Expression: ViT expression classifier + **second expression classifier** (test-only)
   - [ ] AUs: AU1, AU4, AU5, AU15, AU17 intensities (LibreFace)
-  - [ ] Identity vs. same-seed neutral (face-recognition model **different** from the training ArcFace) — D7
+  - [ ] Identity vs. same-seed neutral (face-recognition model **different** from the training ArcFace): FaceNet (VGGFace2) — D7
   - [ ] Outside-face change: LPIPS outside BiSeNet face mask
   - [ ] Style switch: grayscale detector, framing/crop change, hair-colour change
   - [ ] Statistics: per-cell mean Δ, 95% bootstrap CI, sign test (reuse pilot code)
 - [ ] Reproduce proposal Table I on the new 30 test seeds (sanity check)
 - [ ] Baselines: emotion word in prompt; “calm” control; neutral prompt for first k steps; training-free masked
       mixing of predictions (with E)
-- [ ] “Same expression strength” matching procedure (scale search) — D13
+- [ ] “Same expression strength” matching procedure (scale search to mean target-emotion prob. 0.6 on validation seeds) — D13
 - **Milestone M1:** baseline results table for all training-free baselines.
 
 ## Phase 2 — Vanilla Concept Sliders (Wed 25 – Thu 26) · Stream B
 
-- [ ] Decide fork-vs-reimplement (D5); get the official repo training SD1.5 text sliders
+- [ ] Own trainer with diffusers + peft in `src/` (no fork, D5); official repo only as reference for L_CS
 - [ ] Angry slider (text): c+ / c− prompts, train, evaluate with Phase 1 pipeline
 - [ ] Sad slider (text) with muscle-description prompt (“mouth corners pulled down, inner eyebrows raised”)
-- [ ] If sad text slider fails (AU1/AU15 not up, classifier still 0/60): image-based slider with 4–6 neutral/sad pairs — D9
+- [ ] If sad text slider fails (AU1/AU15 not up, classifier still 0/60): image-based slider with 4–6 neutral/sad pairs from KDEF (fallback: hand-picked SD1.5 pairs) — D9
 - [ ] Concept Sliders with and without “preserve” words (baseline)
 - [ ] Generate training set: neutral SD1.5 portraits, W/M, ages 20–70 **except 25/45/65**, non-test seeds
 - **Milestone M2:** vanilla sliders evaluated at scales 0.5 / 1 / 1.5 → confirms the problem exists for sliders too.
@@ -120,14 +120,14 @@ Add terms one at a time, evaluate after each (this also produces the ablations):
 - [ ] + identity term
 - [ ] + attribute term
 - [ ] + background LPIPS term
-- [ ] Tune λ_AU, λ_id, λ_attr, λ_bg, τ on a **validation** seed set (not test) — D14
+- [ ] Tune λ_AU, λ_id, λ_attr, λ_bg, τ on a **validation** seed set (not test): staged grid, ≈10 short runs per slider — D14
 - **Milestone M4:** angry & sad sliders that beat vanilla sliders on age shift without losing expression strength.
 
 ## Phase 5 — Face-only slider g(t)·M (Thu 26 – Sat 28) · Stream E
 
 - [ ] Multiply each LoRA output by `g(t)·M` (M resized to each UNet resolution)
 - [ ] `g(t)`: learned per-timestep weight; compare with fixed start-step baseline
-- [ ] How to get M at inference for a new prompt/seed — D10
+- [ ] Mask M at inference: two-pass — BiSeNet on the same-seed slider-off image (D10)
 - [ ] Combine with Phase 4 loss
 - **Milestone M5:** final method = new loss + g(t)·M.
 
@@ -136,7 +136,7 @@ Add terms one at a time, evaluate after each (this also produces the ablations):
 - [ ] All methods × scales 0.5/1/1.5 × matched expression strength on the frozen test protocol
 - [ ] Ablations: each loss term, M, g(t)
 - [ ] Happy sanity check: our changes must not hurt happy (proposal §IV)
-- [ ] Human study: blind raters judge (a) is it sad/angry, (b) which face looks older (incl. 45-year-old men) — D11
+- [ ] Human study: blind raters judge (a) is it sad/angry, (b) which face looks older (incl. 45-year-old men) — Google Forms, 15–20 raters, 3 methods (D11)
 - [ ] Final tables + qualitative figure grid
 - **Milestone M6:** results frozen.
 
@@ -152,6 +152,6 @@ Add terms one at a time, evaluate after each (this also produces the ablations):
 |---|---|
 | LibreFace not differentiable / too slow | other PyTorch AU model (e.g. OpenGraphAU), or replace AU term by expression-classifier logit (but then use another classifier for testing) |
 | Memory too high for x̂ decode with grads | smaller crop, decode at lower res, fewer steps per batch, only late t, gradient checkpointing |
-| Sad text slider fails | image-based slider (pairs from FACES or hand-curated SD edits) |
+| Sad text slider fails | image-based slider (pairs from KDEF, else hand-picked SD1.5 pairs) |
 | CelebA classifier poor on SD images | drop to fewer attributes / use pretrained FairFace for age & gender |
 | Not enough time | drop g(t) (keep fixed M), keep loss terms that work; report the rest as negative results |

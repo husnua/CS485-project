@@ -27,8 +27,8 @@ src/         reusable code: generation, evaluation metrics, losses, slider train
 
 ## Working rules
 
-- `main` is always runnable. Work on a branch (`name/short-topic`), open a PR, one teammate reviews.
-- **No large files in git**: images, LoRA checkpoints, datasets go to the shared Drive / HF Hub (see DECISIONS.md);
+- `main` is always runnable. Work on a branch (`name/short-topic`), open a PR and merge it yourself (no review required, D15) — just never break `main`.
+- **No large files in git**: images, LoRA checkpoints, datasets go to the shared Drive (see DECISIONS.md D3);
   commit only the path or link.
 - Clear notebook outputs before committing (`jupyter nbconvert --clear-output --inplace nb.ipynb` or `nbstripout`).
 - Fix seeds and write every setting into the config; a result without its config does not count.
