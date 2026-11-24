@@ -1,0 +1,30 @@
+# Our method (Stage 4) for anger: vanilla angry text slider (kept words) + new loss on decoded x̂₀.
+# λ values come from probe_grads (|λ∇term| ≈ |∇L_CS|) — see docs/findings; tune on validation seeds only (D14).
+name: new_angry
+target_emotion: angry
+target: neutral
+positive: angry
+negative: neutral
+prompt_mode: templated
+eta: 4.0
+rank: 4
+alpha: 1.0
+train_method: noxattn
+lr: 2.0e-4
+steps: 1000
+max_denoising_steps: 50
+denoise_cfg: 3.0
+bidirectional: true
+save_every: 250
+seed: 0
+xhat:
+  cache: "${CS485_PORTRAITS}"   # env var: local C:/Users/husnu/cs485_outputs/train_portraits, Colab $P/train_portraits
+  t_min: 100
+  t_max: 400
+  batch_size: 1
+  every: 1
+  terms:
+    au: {lambda: 1.0, tau: 2.0}
+    identity: 1.0
+    attributes: {lambda: 1.0, ckpt: "${CS485_ATTR_CKPT}"}   # attr_resnet18.pt from train_attr.py
+    lpips_outside: 1.0

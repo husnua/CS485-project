@@ -12,3 +12,4 @@ tqdm
 opencv-python<5          # Haar face detector (pilot) is gone in OpenCV 5
 # facenet-pytorch pins an old torch; install it without deps:  pip install --no-deps facenet-pytorch
 tabulate
+datasets                 # CelebA for train_attr.py

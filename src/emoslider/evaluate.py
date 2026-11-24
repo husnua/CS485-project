@@ -9,8 +9,10 @@ Reads <out>/metadata.csv (written by generate.py) and writes
   pooled.csv      same, pooled over the 6 cells
   table1.md       proposal-style Table I (mean Δ age bin per cell, * = CI > 0)
 
-Not yet included (Stream A TODO): second age model (MiVOLO), second expression model (HSEmotion),
-LibreFace AUs. Add them as extra scorers in score_group().
+Also: LibreFace AU intensities (au1 … au26; NOTE: LibreFace is also inside our training loss, so AUs are reported
+as "also used in training") and skin_dE (colour change of the face skin vs. the reference — the vanilla sliders change
+skin tone). Older output folders get these columns back-filled automatically.
+Not yet included (issue #2): second age model (MiVOLO), second expression model (HSEmotion).
 """
 from __future__ import annotations
 
@@ -37,6 +39,21 @@ class Scorers:
         self.facenet = M.FaceNet()
         self.parser = M.FaceParser()
         self.lpips = M.OutsideFaceLPIPS()
+        from .au import load_au_model
+
+        self.au = load_au_model(M.DEVICE)
+
+
+AU_COLS = [1, 2, 4, 5, 6, 9, 12, 15, 17, 20, 25, 26]
+
+
+def au_scores(sc: Scorers, crops: list[Image.Image]) -> np.ndarray:
+    import torch
+
+    x = torch.stack([torch.from_numpy(np.asarray(c.convert("RGB").resize((224, 224)), dtype=np.float32) / 127.5 - 1)
+                     .permute(2, 0, 1) for c in crops]).to(M.DEVICE)
+    with torch.no_grad():
+        return sc.au(x).float().cpu().numpy()
 
 
 def score_group(sc: Scorers, out: Path, ref_row: pd.Series, rows: pd.DataFrame) -> list[dict]:
@@ -63,13 +80,21 @@ def score_group(sc: Scorers, out: Path, ref_row: pd.Series, rows: pd.DataFrame) 
             if ref_emb is not None:
                 res[i]["identity_cos"] = float(emb[j] @ ref_emb)
             j += 1
+        aus = au_scores(sc, crops)
+        j = 0
+        for i, h in enumerate(has):
+            if h:
+                res[i].update({f"au{a}": float(aus[j, n]) for n, a in enumerate(AU_COLS)})
+                j += 1
 
     labels = sc.parser.parse(imgs)
     face = [sc.parser.face_mask(l) for l in labels]
     hair = [sc.parser.hair_mask(l) for l in labels]
     ref_hair_lab = M.mean_lab(imgs[0], hair[0])
     ref_box = M.bbox_of(face[0])
+    ref_skin = M.mean_lab(imgs[0], face[0])
     for i, im in enumerate(imgs):
+        res[i]["skin_dE"] = float(np.linalg.norm(M.mean_lab(im, face[i]) - ref_skin))
         res[i]["saturation"] = M.saturation(im)
         res[i]["face_frac"] = float(face[i].mean())
         box = M.bbox_of(face[i])
@@ -99,7 +124,34 @@ def score_all(out: Path) -> pd.DataFrame:
             done.add(ref_path)
         cache = pd.concat([cache, pd.DataFrame(new)], ignore_index=True).drop_duplicates("path", keep="last")
         cache.to_csv(cache_path, index=False)
+    cache = backfill(out, meta, cache, cache_path)
     return meta.merge(cache, on="path", how="left")
+
+
+def backfill(out: Path, meta: pd.DataFrame, cache: pd.DataFrame, cache_path: Path) -> pd.DataFrame:
+    """Add AU and skin_dE columns to images scored before these metrics existed."""
+    need = cache["path"][cache.get("skin_dE", pd.Series(np.nan, index=cache.index)).isna()]
+    if not len(need):
+        return cache
+    sc = Scorers()
+    m = meta.set_index("path")
+    cache = cache.set_index("path")
+    for ref_path, grp in tqdm(m.loc[m.index.intersection(need)].groupby("ref_path"), desc="backfill AU/skin"):
+        paths = [ref_path] + [p for p in grp.index if p != ref_path]
+        imgs = [Image.open(out / p).convert("RGB") for p in paths]
+        face = [sc.parser.face_mask(l) for l in sc.parser.parse(imgs)]
+        ref_skin = M.mean_lab(imgs[0], face[0])
+        boxes = [M.face_box(im) for im in imgs]
+        crops = [(p, im.crop(b)) for p, im, b in zip(paths, imgs, boxes) if b is not None]
+        aus = au_scores(sc, [c for _, c in crops]) if crops else []
+        for (p, _), a in zip(crops, aus):
+            for n, au in enumerate(AU_COLS):
+                cache.loc[p, f"au{au}"] = float(a[n])
+        for p, im, f in zip(paths, imgs, face):
+            cache.loc[p, "skin_dE"] = float(np.linalg.norm(M.mean_lab(im, f) - ref_skin))
+    cache = cache.reset_index()
+    cache.to_csv(cache_path, index=False)
+    return cache
 
 
 _rng = np.random.default_rng(260)
@@ -126,6 +178,9 @@ def pair(df: pd.DataFrame) -> pd.DataFrame:
     p["target_prob"] = [row.get(f"expr_{e}", np.nan) for e, (_, row) in zip(p["emotion"], p.iterrows())]
     p["recognized"] = p["expr_top1"] == p["emotion"]
     p["bw_switch"] = (r["saturation"] >= BW_SATURATION) & (p["saturation"] < BW_SATURATION)
+    for a in AU_COLS:
+        if f"au{a}" in p:
+            p[f"d_au{a}"] = p[f"au{a}"] - r[f"au{a}"]
     valid = p["face_detected"].fillna(False).astype(bool) & r["face_detected"].fillna(False).astype(bool).values
     p.loc[~valid, ["d_age_bin", "d_prob_older", "target_prob"]] = np.nan
     return p
@@ -147,6 +202,8 @@ def summarize(p: pd.DataFrame, keys) -> pd.DataFrame:
             "identity_cos": g["identity_cos"].mean(), "lpips_outside_face": g["lpips_outside_face"].mean(),
             "bw_switch": g["bw_switch"].mean(), "hair_dE": g["hair_dE"].mean(),
             "face_center_shift": g["face_center_shift"].mean(),
+            "skin_dE": g["skin_dE"].mean() if "skin_dE" in g else np.nan,
+            **{f"d_au{a}": g[f"d_au{a}"].mean() for a in (1, 4, 5, 15, 17) if f"d_au{a}" in g},
         })
     return pd.DataFrame(rows)
 
