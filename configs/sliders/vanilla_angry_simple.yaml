@@ -1,0 +1,18 @@
+# Vanilla Concept Slider (baseline, Phase 2). Words are put into the protocol prompt's {emotion} slot.
+name: vanilla_angry_simple
+target_emotion: angry
+target: neutral
+positive: angry
+negative: neutral
+prompt_mode: simple        # "a photo of a person, <word> facial expression" (= without kept words)
+eta: 4.0
+rank: 4
+alpha: 1.0
+train_method: noxattn
+lr: 2.0e-4
+steps: 1000
+max_denoising_steps: 50
+denoise_cfg: 3.0
+bidirectional: true
+save_every: 250
+seed: 0

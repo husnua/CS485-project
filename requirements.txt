@@ -1,0 +1,14 @@
+# Install torch/torchvision for your CUDA first (https://pytorch.org), e.g. torch 2.6 + cu124. Colab already has it.
+diffusers>=0.30
+transformers>=4.45
+accelerate
+safetensors
+lpips
+pyyaml
+pandas
+scipy
+matplotlib
+tqdm
+opencv-python<5          # Haar face detector (pilot) is gone in OpenCV 5
+# facenet-pytorch pins an old torch; install it without deps:  pip install --no-deps facenet-pytorch
+tabulate

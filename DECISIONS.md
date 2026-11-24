@@ -27,6 +27,13 @@ loss. Teammates' free Colab T4s for parallel test-set generation. Watch compute-
 *Decision (24 Nov):* **Do not fork** `rohitgandikota/sliders`. Write our own small trainer with `diffusers` + `peft`
 in `src/`; use the official repo only as a reference for the slider loss L_CS and image-based sliders (cite it).
 
+**D17 — Report format (course guideline).**
+*Given (24 Nov):* IEEE double-column template on Overleaf, ≤ 8 pages of content (references extra), abstract +
+literature review required, PyTorch code, link/reference for every dataset. Contribution must be a new loss,
+architecture or functionality — ours is both a new loss and a new (face-only, time-gated) slider architecture.
+Changes vs. the proposal (FACES → KDEF / generated pairs) are stated in the report; the guideline says proposal
+changes requested after feedback do not hurt the grade.
+
 **D15 — Team workflow.**
 *Decision (24 Nov):* PRs are **merged directly, no review required**. Still use branches + PRs (so `main` history
 shows who did what), keep PRs small, and do not merge something that breaks `main`. Findings go to `docs/findings/`.
@@ -106,3 +113,16 @@ an independent check. AU values are still reported, marked as "also used in trai
 
 ≈ 10 runs per slider, ~20 total. Short-run length is set Thu 26 after timing one run; if one run takes > 1 h on
 Colab, halve the grid (2 values for τ × λ_AU, 1 value for the others).
+
+## Implementation notes (24 Nov, first code)
+
+**D18 — dtype.** Protocol dtype changed float16 → **bfloat16**: float16 gave random NaN/black images on the RTX 3070
+(see `docs/findings/2026-11-24-pipeline-smoke-test.md`). T4 (no bf16): `--dtype float32`. One output folder = one dtype.
+
+**D19 — Small deviations from earlier decisions.**
+- D5: the slider LoRA is our own ~100-line module (`src/emoslider/lora.py`) instead of `peft`, so the
+  `g(t)·M` gating of Phase 5 is a one-line change. Still pure PyTorch + diffusers.
+- D10 / proposal: face parsing uses the **SegFormer face parser trained on CelebAMask-HQ**
+  (`jonathandinu/face-parsing`, Hugging Face) instead of the original BiSeNet checkpoint (Google-Drive-only weights).
+  Same 19 CelebAMask-HQ labels; hair stays outside the face mask. Cite it in the report instead of / next to BiSeNet.
+- Face crop for classifiers: OpenCV Haar detector with 20% padding, exactly as in the pilot (`opencv-python<5`).
