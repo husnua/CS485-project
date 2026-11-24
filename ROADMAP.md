@@ -1,38 +1,28 @@
 # Roadmap — Angry, Not Older
 
-> **Target (D1): ~88% of the project done by Sunday 29 Nov 2026, then get feedback.**
-> That is 5 days, so phases 1–5 run in parallel, not one after another. Each stream has GitHub issues; assign yourself to an issue when you start it.
-> The phase sections below list the full task set; the sprint says what must exist by when.
+> **No fixed dates (D1, updated 25 Nov):** we go stage by stage and finish each one **as early as possible**.
+> Stages 1–3 run in parallel; a later stage starts as soon as the stages it depends on are done.
+> Each stream has GitHub issues; assign yourself to an issue when you start it.
 
-## Sprint to Sunday 29 Nov
-
-| Day | Must be true at end of day | Who |
-|---|---|---|
-| **Tue 24 / Wed 25** | Repo access for all; test/val/train seeds frozen (D12); everyone's environment runs SD1.5. Streams A–E started. | all |
-| **Wed 25** | A: generation + metrics script runs on the pilot images. B: first vanilla angry slider trained. C/D: each loss term computes on one image. | A–E |
-| **Thu 26** | A: Table I reproduced on test seeds + prompt baselines. B: vanilla angry & sad sliders evaluated. C/D: gradients flow through x̂ → VAE → term, fits in memory. **Go/no-go on each loss term (M3).** | A–E |
-| **Fri 27** | New loss integrated (B+C+D), angry & sad sliders trained with it. E: `g(t)·M` implemented + masked-mixing baseline result. | B–E |
-| **Sat 28** | Final method (loss + `g(t)·M`) trained. Full evaluation on test protocol, scales 0.5/1/1.5. Most important ablations (each loss term off). Human-study form ready. | all |
-| **Sun 29** | Results tables + qualitative grid + report draft (method, setup, results, limitations) → **send for feedback.** | all |
-
-**What "88%" means here (left for after feedback):** full λ tuning grid, remaining ablations (M only, g(t) learned vs. fixed),
-human study with enough raters, image-based sad slider if the text one works, polishing the report.
-
-**If a day slips (D16):** no formal cut list — keep going in priority order (eval → vanilla sliders → loss terms → new loss →
-`g(t)·M` → ablations → human study); whatever is unfinished on Sunday is reported as "after feedback".
-
-## Big picture
+## Stages
 
 ```
-Phase 0  Setup                                           Tue 24
-Phase 1  Evaluation pipeline + training-free baselines   Wed 25 – Thu 26   ─┐
-Phase 2  Vanilla Concept Sliders (angry, sad)             Wed 25 – Thu 26   ─┤ parallel
-Phase 3  Differentiable loss components (feasibility)     Wed 25 – Thu 26   ─┘
-Phase 4  New loss  L = L_CS + AU + id + attr + bg         Fri 27
-Phase 5  Face-only slider  g(t)·M                         Thu 26 – Sat 28
-Phase 6  Full evaluation, (key) ablations, human study    Sat 28 (rest after feedback)
-Phase 7  Report draft → feedback                          Sun 29
+Stage 0  Setup                                              ✅ done
+Stage 1  Evaluation pipeline + training-free baselines      ─┐  in progress
+Stage 2  Vanilla Concept Sliders (angry, sad) = baseline    ─┤  in progress (angry done)
+Stage 3  Loss terms (AU, identity, attributes, outside)     ─┘  shared x̂₀ code ready → terms open
+Stage 4  New loss: retrain sliders with L_CS + new terms        needs Stage 2 + ≥1 term of Stage 3
+Stage 5  Face-only slider g(t)·M                                can start now (hooks in lora.py)
+Stage 6  Full evaluation, ablations, human study                needs Stage 4 (+5)
+Stage 7  Report → feedback → final report & presentation        drafting can start any time
 ```
+
+**When does our method start training?** As soon as the first loss term works with the shared x̂₀ code
+(`src/emoslider/xhat.py`), Stage 4 starts with that term alone (L_CS + term) and the other terms are added one by
+one as they land — every step is also an ablation row. No need to wait for all four.
+
+**Order if time gets short (D16):** eval → vanilla sliders → loss terms → new loss → `g(t)·M` → ablations →
+human study; whatever is unfinished at feedback time is reported as "in progress".
 
 ## Compute plan (D4)
 
@@ -42,9 +32,9 @@ Phase 7  Report draft → feedback                          Sun 29
   likely not fit in 8 GB at 512 px. Run the heavy training runs here; keep an eye on compute units.
 - Everyone's free Colab T4 can run test-set generation in parallel → split seeds by person.
 
-**Critical path:** evaluation pipeline (P1) → vanilla sliders (P2) → differentiable losses (P3) → new loss (P4).
+**Critical path:** evaluation pipeline (S1) → vanilla sliders (S2) → loss terms (S3) → new loss (S4).
 Biggest technical risk: getting *gradients* through VAE decode → face crop → LibreFace / ArcFace / CelebA classifier
-within GPU memory. Phase 3 must answer this early.
+within GPU memory. Stage 3 must answer this early.
 
 ## Work streams (5 people)
 
@@ -59,17 +49,17 @@ within GPU memory. Phase 3 must answer this early.
 
 ---
 
-## Phase 0 — Setup (Tue 24)
+## Stage 0 — Setup ✅
 
-- [ ] Everyone has push access to the repo; branch/PR rules agreed (README)
-- [ ] Shared storage for images/checkpoints (Drive folder or HF Hub org) — D3
-- [ ] Colab Pro accounts / budget sorted — D4
+- [x] Everyone has push access to the repo; branch/PR rules agreed (README)
+- [x] Shared storage: Drive folder with `checkpoints/` and `results/` — D3
+- [x] Colab Pro accounts / budget sorted — D4
 - [ ] Move pilot notebooks into `notebooks/` (outputs cleared), extract shared code into `src/`
 - [ ] One person accepts KDEF terms and puts it on Drive (only needed if the sad text slider fails) — D9
-- [ ] Freeze the **test protocol**: 30 new test seeds, 6 cells (25/45/65 × W/M), 4 expressions, 25 steps, CFG 7.5,
-      512 px. Write seeds to `configs/test_protocol.yaml` and never train on them — D12 ✅ done
+- [x] Freeze the **test protocol**: 30 new test seeds, 6 cells (25/45/65 × W/M), 4 expressions, 25 steps, CFG 7.5,
+      512 px. Write seeds to `configs/test_protocol.yaml` and never train on them — D12 ✅
 
-## Phase 1 — Evaluation pipeline + training-free baselines (Wed 25 – Thu 26) · Stream A
+## Stage 1 — Evaluation pipeline + training-free baselines · Stream A · [#2](https://github.com/husnua/CS485-project/issues/2)
 
 One script: `images/ → results table`, so every method is judged the same way.
 
@@ -88,31 +78,31 @@ One script: `images/ → results table`, so every method is judged the same way.
 - [ ] “Same expression strength” matching procedure (scale search to mean target-emotion prob. 0.6 on validation seeds) — D13
 - **Milestone M1:** baseline results table for all training-free baselines.
 
-## Phase 2 — Vanilla Concept Sliders (Wed 25 – Thu 26) · Stream B
+## Stage 2 — Vanilla Concept Sliders (baseline) · Stream B · [#7](https://github.com/husnua/CS485-project/issues/7)
 
 - [x] Own trainer in `src/` (no fork, D5): `train_slider.py` + `lora.py`; official repo only as reference for L_CS
-- [ ] Angry slider (text): c+ / c− prompts, train, evaluate with Phase 1 pipeline
-- [ ] Sad slider (text) with muscle-description prompt (“mouth corners pulled down, inner eyebrows raised”)
+- [x] Angry slider (text): trained + evaluated on validation seeds — ages faces more than the prompt (docs/findings/2026-11-24-vanilla-angry-slider.md)
+- [~] Sad slider (text) with muscle-description prompt (“mouth corners pulled down, inner eyebrows raised”) — training
 - [ ] If sad text slider fails (AU1/AU15 not up, classifier still 0/60): image-based slider with 4–6 neutral/sad pairs from KDEF (fallback: hand-picked SD1.5 pairs) — D9
 - [ ] Concept Sliders with and without “preserve” words (baseline)
-- [ ] Generate training set: neutral SD1.5 portraits, W/M, ages 20–70 **except 25/45/65**, non-test seeds
+- [~] Generate training set: neutral SD1.5 portraits, W/M, ages 20–70 **except 25/45/65**, non-test seeds — `train_data.py`
 - **Milestone M2:** vanilla sliders evaluated at scales 0.5 / 1 / 1.5 → confirms the problem exists for sliders too.
 
-## Phase 3 — Differentiable loss components (Wed 25 – Thu 26) · Streams C, D
+## Stage 3 — Loss terms · Streams C, D · [#3](https://github.com/husnua/CS485-project/issues/3) [#4](https://github.com/husnua/CS485-project/issues/4) [#5](https://github.com/husnua/CS485-project/issues/5)
 
 Pipeline for every term: noisy neutral latent at late step t → one UNet pass → x̂₀ (DDPM formula) → VAE decode →
 (differentiable) face crop/align → network. Do it once with slider on (x̂_on) and off (x̂_off).
 
-- [ ] x̂₀ prediction + VAE decode with gradients; measure memory/time on L4 and A100 (gradient checkpointing, fp16)
-- [ ] Differentiable face crop/alignment (fixed box from the neutral image is simplest) — D8
+- [x] x̂₀ prediction + VAE decode with gradients (`xhat.py`); terms plug into `losses.py`
+- [x] Differentiable face crop: fixed box from the neutral image (`xhat.crop_faces`) — D8
 - [ ] **C:** LibreFace AU model in PyTorch, gradients flow, AU values sensible on x̂ (not only clean images) — D8
 - [ ] **C:** ArcFace (PyTorch weights) identity cosine term
 - [ ] **D:** Train CelebA classifier `s` for Young, Male, Gray_Hair, Receding_Hairline, No_Beard; check it works on SD1.5 images
-- [ ] **D:** BiSeNet face-parsing mask (hair = outside) + LPIPS restricted to outside the mask
+- [ ] **D:** LPIPS restricted to outside the face mask (masks are already in the training-portrait cache)
 - [ ] Unit test per term: does it move in the right direction on hand-picked image pairs?
 - **Milestone M3 (go/no-go):** all four terms differentiable and fit in memory. If one fails → fallback in DECISIONS.md.
 
-## Phase 4 — New loss (Fri 27) · Streams B + C + D
+## Stage 4 — New loss: retrain the sliders · Streams B + C + D
 
 Add terms one at a time, evaluate after each (this also produces the ablations):
 
@@ -123,15 +113,15 @@ Add terms one at a time, evaluate after each (this also produces the ablations):
 - [ ] Tune λ_AU, λ_id, λ_attr, λ_bg, τ on a **validation** seed set (not test): staged grid, ≈10 short runs per slider — D14
 - **Milestone M4:** angry & sad sliders that beat vanilla sliders on age shift without losing expression strength.
 
-## Phase 5 — Face-only slider g(t)·M (Thu 26 – Sat 28) · Stream E
+## Stage 5 — Face-only slider g(t)·M · Stream E · [#6](https://github.com/husnua/CS485-project/issues/6)
 
 - [ ] Multiply each LoRA output by `g(t)·M` (M resized to each UNet resolution)
 - [ ] `g(t)`: learned per-timestep weight; compare with fixed start-step baseline
 - [ ] Mask M at inference: two-pass — BiSeNet on the same-seed slider-off image (D10)
-- [ ] Combine with Phase 4 loss
+- [ ] Combine with Stage 4 loss
 - **Milestone M5:** final method = new loss + g(t)·M.
 
-## Phase 6 — Full evaluation, ablations, human study (Sat 28; rest after feedback) · all
+## Stage 6 — Full evaluation, ablations, human study · all · [#8](https://github.com/husnua/CS485-project/issues/8)
 
 - [ ] All methods × scales 0.5/1/1.5 × matched expression strength on the frozen test protocol
 - [ ] Ablations: each loss term, M, g(t)
@@ -140,7 +130,7 @@ Add terms one at a time, evaluate after each (this also produces the ablations):
 - [ ] Final tables + qualitative figure grid
 - **Milestone M6:** results frozen.
 
-## Phase 7 — Report draft → feedback (Sun 29), final report & presentation after · all
+## Stage 7 — Report → feedback → final report & presentation · all · [#9](https://github.com/husnua/CS485-project/issues/9)
 
 Course guideline (CS485/585): paper format, **IEEE double-column template (Overleaf)**, **≤ 8 pages of content**
 (references may go beyond), must include an **abstract** and a **literature review**, code in **PyTorch**, and every
