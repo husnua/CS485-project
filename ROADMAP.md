@@ -38,8 +38,8 @@ Phase 7  Report draft → feedback                          Sun 29
 
 - **Local RTX 3070 Laptop (8 GB):** SD1.5 generation, all evaluation metrics, debugging, vanilla slider training
   (fp16/bf16, gradient checkpointing, batch 1).
-- **Colab (≥16 GB GPU):** training with the new loss — VAE decode with gradients + ArcFace + LibreFace + LPIPS will
-  likely not fit in 8 GB at 512 px. Use whatever Colab tier is available (free T4 also has 16 GB); an A100/L4 shortens runs.
+- **Colab Pro (Hüsnü, via Google AI Pro — L4/A100):** training with the new loss — VAE decode with gradients + ArcFace + LibreFace + LPIPS will
+  likely not fit in 8 GB at 512 px. Run the heavy training runs here; keep an eye on compute units.
 - Everyone's free Colab T4 can run test-set generation in parallel → split seeds by person.
 
 **Critical path:** evaluation pipeline (P1) → vanilla sliders (P2) → differentiable losses (P3) → new loss (P4).

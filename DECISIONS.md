@@ -22,8 +22,8 @@ committed to git history. Drive folder link: _TBD_.
 **D4 — Compute & budget.** Who buys Colab Pro, how many accounts, how many compute units per phase?
 Training needs L4/A100; generation & testing can run on T4.
 *Decision (24 Nov):* No forced purchase. Hüsnü's laptop (RTX 3070, 8 GB) for generation, evaluation, debugging and
-vanilla sliders; Colab (Hüsnü's Google AI Pro access if it includes a Colab Pro tier, otherwise free T4 16 GB) for
-training with the new loss. Buy Colab Pro compute units only if Thu 26 memory/time measurements show T4 is too slow.
+vanilla sliders; **Colab Pro via Hüsnü's Google AI Pro account (confirmed)** — L4/A100 — for training with the new
+loss. Teammates' free Colab T4s for parallel test-set generation. No extra purchase needed; watch compute-unit usage.
 
 **D5 — Codebase.** Fork the official `rohitgandikota/sliders` repo, or write our own small trainer with
 `diffusers` + `peft` and copy the slider loss? Our loss and `g(t)·M` need deep changes either way.
