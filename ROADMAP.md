@@ -73,15 +73,15 @@ within GPU memory. Phase 3 must answer this early.
 
 One script: `images/ → results table`, so every method is judged the same way.
 
-- [ ] Generation script (prompt × seed × method × slider scale) with fixed configs
+- [x] Generation script (prompt × seed × method × slider scale) with fixed configs — `generate.py`
 - [ ] Metrics
-  - [ ] Age: ViT age classifier (pilot) + **second age model** (test-only): MiVOLO, fallback FairFace — D6
-  - [ ] Expression: ViT expression classifier + **second expression classifier** (test-only)
-  - [ ] AUs: AU1, AU4, AU5, AU15, AU17 intensities (LibreFace)
-  - [ ] Identity vs. same-seed neutral (face-recognition model **different** from the training ArcFace): FaceNet (VGGFace2) — D7
-  - [ ] Outside-face change: LPIPS outside BiSeNet face mask
-  - [ ] Style switch: grayscale detector, framing/crop change, hair-colour change
-  - [ ] Statistics: per-cell mean Δ, 95% bootstrap CI, sign test (reuse pilot code)
+  - [~] Age: ViT age classifier (pilot) ✅ + **second age model** (test-only, TODO): MiVOLO, fallback FairFace — D6
+  - [~] Expression: ViT expression classifier ✅ + **second expression classifier** (test-only, HSEmotion — TODO)
+  - [ ] (TODO) AUs: AU1, AU4, AU5, AU15, AU17 intensities (LibreFace)
+  - [x] Identity vs. same-seed neutral (face-recognition model **different** from the training ArcFace): FaceNet (VGGFace2) — D7
+  - [x] Outside-face change: LPIPS outside the face-parsing mask
+  - [x] Style switch: grayscale detector, framing/crop change, hair-colour change
+  - [x] Statistics: per-cell mean Δ, 95% bootstrap CI, sign test (reuse pilot code) — `evaluate.py`
 - [ ] Reproduce proposal Table I on the new 30 test seeds (sanity check)
 - [ ] Baselines: emotion word in prompt; “calm” control; neutral prompt for first k steps; training-free masked
       mixing of predictions (with E)
@@ -90,7 +90,7 @@ One script: `images/ → results table`, so every method is judged the same way.
 
 ## Phase 2 — Vanilla Concept Sliders (Wed 25 – Thu 26) · Stream B
 
-- [ ] Own trainer with diffusers + peft in `src/` (no fork, D5); official repo only as reference for L_CS
+- [x] Own trainer in `src/` (no fork, D5): `train_slider.py` + `lora.py`; official repo only as reference for L_CS
 - [ ] Angry slider (text): c+ / c− prompts, train, evaluate with Phase 1 pipeline
 - [ ] Sad slider (text) with muscle-description prompt (“mouth corners pulled down, inner eyebrows raised”)
 - [ ] If sad text slider fails (AU1/AU15 not up, classifier still 0/60): image-based slider with 4–6 neutral/sad pairs from KDEF (fallback: hand-picked SD1.5 pairs) — D9
@@ -142,7 +142,18 @@ Add terms one at a time, evaluate after each (this also produces the ablations):
 
 ## Phase 7 — Report draft → feedback (Sun 29), final report & presentation after · all
 
-- [ ] Report sections split by stream owners; one person edits for consistency
+Course guideline (CS485/585): paper format, **IEEE double-column template (Overleaf)**, **≤ 8 pages of content**
+(references may go beyond), must include an **abstract** and a **literature review**, code in **PyTorch**, and every
+dataset needs a link/reference. Novelty must be a new loss / architecture / functionality — not only tuning (ours:
+new loss + face-only `g(t)·M` slider).
+
+- [ ] Overleaf project from the IEEE double-column template; everyone added
+- [ ] Sections: Abstract · Introduction · Related Work (literature review: T2I bias, Concept Sliders & other
+      editing methods, AU / face-attribute models) · Method · Experimental Setup (data, models, protocol) ·
+      Results · Ablations · Limitations · Conclusion
+- [ ] Dataset links/refs: SD1.5 generated portraits (our protocol), CelebA, KDEF (if used), model cards
+- [ ] Mention changes vs. proposal (FACES dropped → KDEF / generated pairs; second test models) — D9, D17
+- [ ] Report sections split by stream owners; one person edits for consistency; check the 8-page limit
 - [ ] Figures: Table I vs. ours, qualitative grid, ablation table, g(t) plot
 - [ ] Presentation + demo (slider at several scales)
 

@@ -2,7 +2,7 @@
 # Generation settings match the pilot notebook (Emotion_Demographic_Drift_Expanded_Colab).
 
 model_id: stable-diffusion-v1-5/stable-diffusion-v1-5
-dtype: float16
+dtype: bfloat16             # float16 gave random NaN images on RTX 3070; T4: run generate.py --dtype float32
 steps: 25
 guidance_scale: 7.5
 image_size: 512
