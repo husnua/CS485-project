@@ -8,7 +8,8 @@ Per step (Gandikota et al., ECCV 2024, text sliders):
   3. frozen SD1.5 (slider off): ε_target, ε_pos, ε_neg at x_t
   4. slider at scale s:  ε_θ(x_t, c_target)  →  MSE to  ε_target + s·η·(ε_pos − ε_neg)
 
-Phase 4 adds the new loss terms (AU / identity / attributes / outside-face) via `extra_loss_fn`.
+The new loss (Stage 4): add an `xhat:` block to the config (see configs/sliders/new_angry_example.yaml); the
+terms live in losses.py and run on decoded x̂₀ images from xhat.py.
 """
 from __future__ import annotations
 
@@ -81,6 +82,10 @@ def train(cfg: dict, out_dir: Path, extra_loss_fn=None, log_every: int = 25):
     net = SliderNetwork(unet, rank=cfg["rank"], alpha=cfg["alpha"], train_method=cfg["train_method"])
     opt = torch.optim.AdamW(list(net.trainable_parameters()), lr=cfg["lr"])
     uncond = encode(tok, te, [""], device)
+    if extra_loss_fn is None and cfg.get("xhat"):
+        from .xhat import XHatLoss
+
+        extra_loss_fn = XHatLoss(cfg, tok, te, protocol["model_id"], dtype, device)
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -119,13 +124,16 @@ def train(cfg: dict, out_dir: Path, extra_loss_fn=None, log_every: int = 25):
         net.set_multiplier(s)
         pred = unet(x, t, encoder_hidden_states=c_tgt).sample.float()
         loss_cs = F.mse_loss(pred, target)
-        loss = loss_cs
+        opt.zero_grad(set_to_none=True)
+        loss_cs.backward()  # backward per part: the two graphs never sit in memory together
+        del pred
+        loss = float(loss_cs)
         extra = {}
         if extra_loss_fn is not None:
             l2, extra = extra_loss_fn(net=net, unet=unet, x_t=x, t=t, c_tgt=c_tgt, s=s, step=step, cfg=cfg)
-            loss = loss + l2
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
+            if l2.requires_grad:
+                l2.backward()
+            loss += float(l2)
         opt.step()
         net.set_multiplier(0.0)
 

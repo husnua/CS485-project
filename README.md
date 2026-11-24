@@ -61,11 +61,23 @@ python -m emoslider.evaluate --out OUT
 | `src/emoslider/train_slider.py` | vanilla Concept Slider training (L_CS); `extra_loss_fn` hook for our new loss |
 | `src/emoslider/metrics.py` | face crop, age / expression classifiers, FaceNet, face parsing, LPIPS outside face, style checks |
 | `src/emoslider/evaluate.py` | per-image scores, pairing with the same-seed reference, bootstrap CI, sign test, Table I |
+| `src/emoslider/train_data.py` | neutral training portraits (train ages, seeds 10000+) cached with latents, face box, face mask |
+| `src/emoslider/xhat.py` | **new loss machinery**: x̂₀ with slider on/off → VAE decode with gradients → calls the loss terms |
+| `src/emoslider/losses.py` | **loss-term registry — add AU / identity / attribute / LPIPS terms here** (issues #3–#5) |
+
+### Adding a loss term (issues #3, #4, #5)
+
+1. Implement the class in `src/emoslider/losses.py` (replace the `_Todo` stub): `setup(device)` loads the frozen
+   network, `__call__(b)` returns a scalar from `b.x_on` / `b.x_off` / `b.crops(224)` / `b.masks`.
+2. Build the portrait cache once: `python -m emoslider.train_data --out CACHE --n 400`
+3. Set its λ in `configs/sliders/new_angry_example.yaml` (`xhat.terms`) and run a short test:
+   `python -m emoslider.train_slider --config configs/sliders/new_angry_example.yaml --out CKPT --steps 20`
+   — the log shows `loss_<term>` and peak memory.
 
 ## Working rules
 
 - `main` is always runnable. Work on a branch (`name/short-topic`), open a PR and merge it yourself (no review required, D15) — just never break `main`.
-- **No large files in git**: images, LoRA checkpoints, datasets go to the [shared Drive folder](https://drive.google.com/drive/folders/1Eeg_6k0PAXow46iNolixIANvGHwZKw2R) (DECISIONS.md D3);
+- **No large files in git**: images, LoRA checkpoints, datasets go to the [shared Drive folder](https://drive.google.com/drive/folders/1Eeg_6k0PAXow46iNolixIANvGHwZKw2R) — [`checkpoints/`](https://drive.google.com/drive/folders/10zUodHobpC46hrMbU54B0Nc3qZE1tqqy), [`results/`](https://drive.google.com/drive/folders/1JgcKWeV147Wzzq_aBbZkdBTaYEhiRjQt) (DECISIONS.md D3);
   commit only the path or link.
 - Clear notebook outputs before committing (`jupyter nbconvert --clear-output --inplace nb.ipynb` or `nbstripout`).
 - Fix seeds and write every setting into the config; a result without its config does not count.

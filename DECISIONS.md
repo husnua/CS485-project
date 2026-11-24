@@ -8,6 +8,7 @@ To change a decision, edit it and add a new dated line — do not delete the old
 **D1 — Deadlines.**
 *Decision (24 Nov):* Finish ~88% by **Sunday 29 Nov 2026** and get feedback. Roadmap is a 5-day sprint.
 Still open: official dates of the final report and presentation.
+*Update (25 Nov):* no day-by-day deadlines any more — the roadmap is a list of stages, each done as early as possible.
 
 **D2 — Repo access.** Repo is private (`husnua/CS485-project`).
 *Decision (24 Nov):* Hüsnü adds collaborators. Public-at-the-end: decide later.
