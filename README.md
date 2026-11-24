@@ -63,6 +63,7 @@ python -m emoslider.evaluate --out OUT
 | `src/emoslider/evaluate.py` | per-image scores, pairing with the same-seed reference, bootstrap CI, sign test, Table I |
 | `src/emoslider/train_data.py` | neutral training portraits (train ages, seeds 10000+) cached with latents, face box, face mask |
 | `src/emoslider/xhat.py` | **new loss machinery**: x̂₀ with slider on/off → VAE decode with gradients → calls the loss terms |
+| `src/emoslider/train_image_slider.py` | image-based slider from neutral/emotion pairs of the same person (KDEF, D9) — keep KDEF local, never share it |
 | `src/emoslider/losses.py` | **loss-term registry — add AU / identity / attribute / LPIPS terms here** (issues #3–#5) |
 
 ### Adding a loss term (issues #3, #4, #5)

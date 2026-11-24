@@ -1,0 +1,17 @@
+# Image-based sad slider (D9 fallback): KDEF neutral/sad pairs of the same person, straight angle.
+# KDEF is NOT redistributable: kdef_root must point to YOUR local copy (never git, never the shared Drive).
+name: image_sad
+target_emotion: sad
+kdef_root: C:/Users/husnu/datasets/KDEF          # folder that contains AF01/, AM01/, ...
+kdef_ids: [F01, F05, F11, M03, M08, M14]         # 6 pairs (3 women, 3 men); swap ids after looking at the crops
+prompt: "a photo of a person, facial expression"
+rank: 4
+alpha: 1.0
+train_method: noxattn
+lr: 2.0e-4
+steps: 1000
+scale_min: 1.0
+scale_max: 1.0
+save_every: 250
+seed: 0
+face_pad: 1.0
