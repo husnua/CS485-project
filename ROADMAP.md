@@ -1,7 +1,7 @@
 # Roadmap — Angry, Not Older
 
 > **Target (D1): ~88% of the project done by Sunday 29 Nov 2026, then get feedback.**
-> That is 5 days, so phases 1–5 run in parallel, not one after another. Owners are proposals (A–E); the team assigns names.
+> That is 5 days, so phases 1–5 run in parallel, not one after another. Each stream has GitHub issues; assign yourself to an issue when you start it.
 > The phase sections below list the full task set; the sprint says what must exist by when.
 
 ## Sprint to Sunday 29 Nov
@@ -48,14 +48,14 @@ within GPU memory. Phase 3 must answer this early.
 
 ## Work streams (5 people)
 
-| Stream | Scope | Suggested owner |
+| Stream | Scope | Issues (assign yourself when you start) |
 |---|---|---|
-| A. Eval & baselines | test set generation, all metrics, training-free baselines, results tables | A |
-| B. Sliders core | port Concept Sliders to our codebase, text & image sliders, training loop | B |
-| C. Expression losses | LibreFace AU term (differentiable), ArcFace identity term | C |
-| D. Preservation losses | CelebA attribute classifier `s`, BiSeNet face mask, LPIPS-outside-face | D |
-| E. Architecture | `g(t)·M` gated LoRA, masked-mixing baseline, inference-time mask | E |
-| All | human rater study, findings log, report | all |
+| A. Eval & baselines | test set generation, all metrics, training-free baselines, results tables | [#2](https://github.com/husnua/CS485-project/issues/2) |
+| B. Sliders core | port Concept Sliders to our codebase, text & image sliders, training loop | [#7](https://github.com/husnua/CS485-project/issues/7) |
+| C. Expression losses | LibreFace AU term (differentiable), ArcFace identity term | [#3](https://github.com/husnua/CS485-project/issues/3), [#4](https://github.com/husnua/CS485-project/issues/4) |
+| D. Preservation losses | CelebA attribute classifier `s`, face-parsing mask, LPIPS-outside-face | [#5](https://github.com/husnua/CS485-project/issues/5) |
+| E. Architecture | `g(t)·M` gated LoRA, masked-mixing baseline, inference-time mask | [#6](https://github.com/husnua/CS485-project/issues/6) |
+| All | human rater study, findings log, report | [#8](https://github.com/husnua/CS485-project/issues/8), [#9](https://github.com/husnua/CS485-project/issues/9) |
 
 ---
 
