@@ -12,7 +12,8 @@ Reads <out>/metadata.csv (written by generate.py) and writes
 Also: LibreFace AU intensities (au1 … au26; NOTE: LibreFace is also inside our training loss, so AUs are reported
 as "also used in training") and skin_dE (colour change of the face skin vs. the reference — the vanilla sliders change
 skin tone). Older output folders get these columns back-filled automatically.
-Not yet included (issue #2): second age model (MiVOLO), second expression model (HSEmotion).
+The independent HSEmotion test for sadness is available via python -m emoslider.evaluate_sad.
+Second age model (MiVOLO) is still pending.
 """
 from __future__ import annotations
 

@@ -114,6 +114,18 @@ Method A (AU + identity + LPIPS-out + face colour, no attribute term), validatio
 Angry (180 pairs, scales fixed on validation): at 64% recognition, Δage +0.12 [0.03, 0.20] (ours + g·M) vs.
 +0.34 [0.25, 0.43] (Concept Slider + g·M); original Concept Slider @1.5: +0.44 at 54%, identity 0.35 vs. ours 0.67.
 Prompt "angry": +0.28 at 34%. See `docs/findings/2026-11-25-test-angry.md`. Sad: ours (ungated) @2.0 60% recognized vs. KDEF slider @1.5 29%, identity 0.24 vs. 0.27, Δage −0.15 (n.s.) vs. +0.14; skin ΔE 32 vs. 28 (limitation).
+On the same test images, a second classifier (HSEmotion) recognized sadness in 19/180 prompt outputs,
+118/180 KDEF slider outputs and 116/180 outputs of our slider. Both classifiers found substantially
+more sadness with either slider than with the prompt. The ranking of the two sliders depends on the
+classifier. [Independent sadness evaluation](../findings/2026-11-25-sad-hsemotion.md).
+
+We also evaluated a post-processing step that transfers the sad slider's expression onto the
+neutral portrait. On 154 common test pairs, inner-face transfer raised mean FaceNet similarity
+from 0.246 to 0.415. Across all 180 outputs, skin colour change fell from 32.4 to 4.6, while
+ViT sadness recognition fell from 60.0% to 43.3% and HSEmotion recognition from 64.4% to
+50.6%. The transfer returned the neutral reference on 20 pairs with missing landmarks.
+[Expression transfer experiment](../findings/2026-11-25-sad-expression-transfer.md).
+
 ### 5.5 Human study [TODO #8]
 
 ## 6. Limitations

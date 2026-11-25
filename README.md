@@ -53,6 +53,50 @@ python -m emoslider.evaluate --out OUT
 
 `OUT` / `CKPT` live outside git (Drive on Colab). One `OUT` folder = one split and one dtype.
 
+### Independent sadness evaluation
+
+Use the existing `test_colab` folder from the shared Drive with its original `metadata.csv` and
+generated images for `reference`, `prompt_sad`, `image_sad` (1.5) and `new_sad_A` (2.0).
+From the repository root, with `PYTHONPATH=src`, run:
+
+```bash
+mkdir -p checkpoints
+curl -fL https://raw.githubusercontent.com/sb-ai-lab/EmotiEffLib/main/models/affectnet_emotions/onnx/enet_b0_8_best_vgaf.onnx -o checkpoints/enet_b0_8_best_vgaf.onnx
+python -m emoslider.evaluate_sad --out /path/to/test_colab
+python -m emoslider.sad_study --out /path/to/test_colab --dest outputs/sad_study
+```
+
+The scorer validates the frozen test subjects and model checksum, then writes
+`hsemotion_sad_images.csv` and `hsemotion_sad_summary.csv` in the test folder. Recognition is
+the fraction of all portraits classified as sad. Undetected faces count as unrecognized.
+The model runs locally with OpenCV DNN using the authors' RGB preprocessing.
+[HSEmotion inference code](https://github.com/av-savchenko/hsemotion-onnx/blob/main/hsemotion_onnx/facial_emotions.py).
+
+The study command creates two form versions with 20 sadness-section questions each. Use the images
+and `questions.csv` in A and B when building the corresponding Google Forms. Keep `private_key.csv`
+with the organizers. Each version has 9 edited-expression items, 2 neutral controls and 9
+age comparisons. Combine with the angry section for the full D11 study, use a neutral title,
+disable email collection, and split 15–20 volunteers across versions (at least 7 per version).
+
+### Sadness expression transfer experiment
+
+This inference experiment takes the same-seed neutral and `new_sad_A@2` renders. It maps the
+slider's brow and mouth shape into the neutral portrait, then transfers local luminance detail
+while preserving reference chroma and background. A missing face returns the neutral reference
+and is counted in the evaluation. Run in a separate environment with the project dependencies
+and `opencv-contrib-python-headless==4.12.0.88` as the single OpenCV package.
+The fitter uses the [OpenCV LBF landmark weights](https://github.com/kurnianggoro/GSOC2017/blob/master/data/lbfmodel.yaml).
+
+```bash
+python tools/validate_sad_transfer.py --out /path/to/val_colab --dest outputs/sad_transfer_val --landmarks /path/to/lbfmodel.yaml --region features
+python tools/validate_sad_transfer.py --out /path/to/val_colab --dest outputs/sad_transfer_inner_val --landmarks /path/to/lbfmodel.yaml --region inner_face
+```
+
+For the frozen test comparison, use `--split test --out /path/to/test_colab` and a fresh
+destination for each region. Pass `--hse-model checkpoints/enet_b0_8_best_vgaf.onnx` to score
+the same face crops with the independent expression classifier. Each destination contains
+the corrected portraits and a per-image `scores.csv`.
+
 | Module | What it does |
 |---|---|
 | `src/emoslider/protocol.py` | frozen seeds, prompt template, cells (reads `configs/test_protocol.yaml`) |

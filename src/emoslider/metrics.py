@@ -16,8 +16,8 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 _haar = None
 
 
-def face_box(img: Image.Image):
-    """Largest Haar face, padded by 20% (as in the pilot). Returns (x0,y0,x1,y1) or None."""
+def face_box(img: Image.Image, pad_fraction: float = 0.20):
+    """Largest Haar face, padded by 20% by default. Returns (x0,y0,x1,y1) or None."""
     global _haar
     if _haar is None:
         _haar = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
@@ -27,7 +27,7 @@ def face_box(img: Image.Image):
     if len(cand) == 0:
         return None
     x, y, w, h = max(cand, key=lambda p: p[2] * p[3])
-    pad = int(max(w, h) * 0.20)
+    pad = int(max(w, h) * pad_fraction)
     return (max(0, x - pad), max(0, y - pad), min(img.width, x + w + pad), min(img.height, y + h + pad))
 
 
