@@ -2,8 +2,8 @@
 # KDEF is NOT redistributable: kdef_root must point to YOUR local copy (never git, never the shared Drive).
 name: image_sad
 target_emotion: sad
-kdef_root: C:/Users/husnu/datasets/KDEF          # folder that contains AF01/, AM01/, ...
-kdef_ids: [F01, F05, F11, M03, M08, M14]         # 6 pairs (3 women, 3 men); swap ids after looking at the crops
+kdef_root: C:/Users/husnu/datasets/KDEF_and_AKDEF/KDEF   # local copy (folder with AF01/, AM01/, ...)
+kdef_ids: [F03, F13, F31, M11, M14, M32]       # clear sad (AU1+4+15), same background/light in both images
 prompt: "a photo of a person, facial expression"
 rank: 4
 alpha: 1.0

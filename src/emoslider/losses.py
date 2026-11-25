@@ -34,7 +34,7 @@ def register(name: str):
 
 
 class Term:
-    def setup(self, device="cuda"):
+    def setup(self, device="cuda", **opts):
         pass
 
     def __call__(self, b) -> torch.Tensor:
@@ -57,29 +57,101 @@ class OutsideL2(Term):
 class _Todo(Term):
     issue = ""
 
-    def setup(self, device="cuda"):
+    def setup(self, device="cuda", **opts):
         raise NotImplementedError(f"this loss term is not implemented yet — see {self.issue}")
 
 
+@register("face_color")
+class FaceColorTerm(Term):
+    """Extra preservation term (not in the proposal; added after the KDEF slider changed skin tone, see
+    docs/findings): squared difference of the mean colour inside the face mask, x̂_on vs. x̂_off, in [-1,1] RGB."""
+
+    def __call__(self, b):
+        m = b.masks
+        n = m.sum((2, 3)) + 1e-6
+        c_on = (b.x_on * m).sum((2, 3)) / n
+        c_off = (b.x_off * m).sum((2, 3)) / n
+        return ((c_on - c_off) ** 2).sum(1).mean()
+
+
 @register("au")
-class AUTerm(_Todo):
-    """#3 LibreFace: Σ_k max(0, τ − AU_k(x̂_on))² for k in the target emotion's AUs (only when b.s > 0)."""
-    issue = "https://github.com/husnua/CS485-project/issues/3"
+class AUTerm(Term):
+    """#3 λ_AU term (LibreFace, au.py): Σ_k max(0, τ − AU_k(x̂_on))² over the target emotion's AUs
+    (angry AU4+5+17, sad AU1+4+15), only for steps where the slider pushes towards the emotion (b.s > 0).
+    Options: tau (intensity 0–5, default 2.0), aus (override the AU list)."""
+
+    def setup(self, device="cuda", tau=2.0, aus=None, **opts):
+        from .au import load_au_model
+
+        self.net = load_au_model(device)
+        self.tau, self.aus = float(tau), aus
+
+    def __call__(self, b):
+        from .au import EMOTION_AUS, au_index
+
+        if b.s <= 0:
+            return torch.zeros((), device=b.x_on.device)
+        idx = [au_index(a) for a in (self.aus or EMOTION_AUS[b.target_emotion])]
+        au = self.net(b.crops(224, "on"))[:, idx]
+        return (F.relu(self.tau - au) ** 2).sum(1).mean()
 
 
 @register("identity")
-class IdentityTerm(_Todo):
-    """#4 ArcFace: 1 − cos(φ(crop_on), φ(crop_off))."""
-    issue = "https://github.com/husnua/CS485-project/issues/4"
+class IdentityTerm(Term):
+    """#4 λ_id term: 1 − cos(φ(crop_on), φ(crop_off)), φ = ArcFace IR101 (arcface.py). Face crops use the fixed
+    Haar box of the neutral portrait (no landmark alignment) — the same crop for on/off, so only the change counts."""
+
+    def setup(self, device="cuda", **opts):
+        from .arcface import load_arcface
+
+        self.net = load_arcface(device)
+
+    def __call__(self, b):
+        from .arcface import embed
+
+        e_on = embed(self.net, b.crops(112, "on"))
+        with torch.no_grad():
+            e_off = embed(self.net, b.crops(112, "off"))
+        return (1.0 - (e_on * e_off).sum(1)).mean()
 
 
 @register("attributes")
-class AttributeTerm(_Todo):
-    """#5 CelebA classifier s: ‖s(crop_on) − s(crop_off)‖² over Young, Male, Gray_Hair, Receding_Hairline, No_Beard."""
-    issue = "https://github.com/husnua/CS485-project/issues/5"
+class AttributeTerm(Term):
+    """#5 λ_attr term: ‖s(crop_on) − s(crop_off)‖² over the probabilities of Young, Male, Gray_Hair,
+    Receding_Hairline, No_Beard (CelebA ResNet-18 from train_attr.py). Option: ckpt=<path to attr_resnet18.pt>."""
+
+    def setup(self, device="cuda", ckpt=None):
+        import os
+
+        from .train_attr import load_attr_net
+
+        ckpt = ckpt or os.environ.get("CS485_ATTR_CKPT")
+        if not ckpt:
+            raise ValueError("attributes term needs ckpt: give it in the config (terms: {attributes: {lambda: .., ckpt: ..}}) "
+                             "or set CS485_ATTR_CKPT")
+        self.net = load_attr_net(ckpt, device)
+
+    def __call__(self, b):
+        p_on = self.net(b.crops(128, "on")).sigmoid()
+        with torch.no_grad():
+            p_off = self.net(b.crops(128, "off")).sigmoid()
+        return ((p_on - p_off) ** 2).sum(1).mean()
 
 
 @register("lpips_outside")
-class LPIPSOutsideTerm(_Todo):
-    """#5 LPIPS(x_on, x_off) restricted to outside the face mask (lpips spatial=True map × (1 − mask))."""
-    issue = "https://github.com/husnua/CS485-project/issues/5"
+class LPIPSOutsideTerm(Term):
+    """#5 λ_bg term: LPIPS(x̂_on, x̂_off) averaged over the pixels OUTSIDE the face mask (hair, clothes, background).
+
+    Uses LPIPS-VGG for training; evaluation uses LPIPS-Alex (metrics.OutsideFaceLPIPS), so the test metric is not
+    the exact function we optimise."""
+
+    def setup(self, device="cuda", **opts):
+        import lpips
+
+        self.fn = lpips.LPIPS(net="vgg", spatial=True, verbose=False).to(device).eval()
+        self.fn.requires_grad_(False)
+
+    def __call__(self, b):
+        d = self.fn(b.x_on, b.x_off)  # (B,1,H,W); x_off has no grad, x_on does
+        out = 1.0 - F.interpolate(b.masks, size=d.shape[-2:], mode="area")
+        return (d * out).sum() / (out.sum() + 1e-6)

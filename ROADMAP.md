@@ -95,10 +95,10 @@ Pipeline for every term: noisy neutral latent at late step t → one UNet pass �
 
 - [x] x̂₀ prediction + VAE decode with gradients (`xhat.py`); terms plug into `losses.py`
 - [x] Differentiable face crop: fixed box from the neutral image (`xhat.crop_faces`) — D8
-- [ ] **C:** LibreFace AU model in PyTorch, gradients flow, AU values sensible on x̂ (not only clean images) — D8
-- [ ] **C:** ArcFace (PyTorch weights) identity cosine term
-- [ ] **D:** Train CelebA classifier `s` for Young, Male, Gray_Hair, Receding_Hairline, No_Beard; check it works on SD1.5 images
-- [ ] **D:** LPIPS restricted to outside the face mask (masks are already in the training-portrait cache)
+- [x] **C:** LibreFace AU model in PyTorch (`au.py`), sensible on KDEF; AU term in `losses.py` — D8
+- [x] **C:** ArcFace IR101 identity cosine term (`arcface.py`)
+- [~] **D:** CelebA classifier `s` (`train_attr.py`) — training on Colab
+- [x] **D:** LPIPS-VGG outside the face mask (+ extra face-colour term)
 - [ ] Unit test per term: does it move in the right direction on hand-picked image pairs?
 - **Milestone M3 (go/no-go):** all four terms differentiable and fit in memory. If one fails → fallback in DECISIONS.md.
 

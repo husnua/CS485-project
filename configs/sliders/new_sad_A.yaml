@@ -1,0 +1,36 @@
+# new_sad_A: new_sad without the CelebA attribute term (classifier not trained yet); λ from probe_grads,
+# ratio 1 (|λ∇term| ≈ |∇L_CS|, docs/findings/2026-11-25-loss-terms-and-kdef.md). Paths via env vars.
+name: new_sad_A
+target_emotion: sad
+kdef_root: ${CS485_KDEF}
+kdef_ids:
+- F03
+- F13
+- F31
+- M11
+- M14
+- M32
+prompt: a photo of a person, facial expression
+rank: 4
+alpha: 1.0
+train_method: noxattn
+lr: 0.0002
+steps: 1000
+scale_min: 1.0
+scale_max: 1.0
+save_every: 250
+seed: 0
+face_pad: 1.0
+xhat:
+  cache: ${CS485_PORTRAITS}
+  t_min: 100
+  t_max: 400
+  batch_size: 1
+  every: 1
+  terms:
+    au:
+      lambda: 0.0003
+      tau: 1.5
+    identity: 0.006
+    lpips_outside: 0.065
+    face_color: 3.5

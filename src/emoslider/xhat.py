@@ -64,7 +64,7 @@ class XHatLoss:
 
     cfg["xhat"] keys:
       cache:        folder written by `python -m emoslider.train_data`
-      terms:        {name: λ}, names from losses.TERMS (λ = 0 disables a term)
+      terms:        {name: λ} or {name: {lambda: λ, option: value}}, names from losses.TERMS (λ = 0 disables)
       t_min, t_max: timestep range (1000-step DDPM indices), "late step" = small t; default 100..400
       batch_size:   portraits per step (default 1)
       every:        apply every n-th training step (default 1)
@@ -78,10 +78,20 @@ class XHatLoss:
         x = cfg["xhat"]
         self.cfg = x
         self.target_emotion = cfg.get("target_emotion", "angry")
-        self.data = PortraitSet(x["cache"])
+        import os
+
+        # paths may use environment variables, e.g. ${CS485_PORTRAITS} (local vs. Colab)
+        self.data = PortraitSet(os.path.expandvars(x["cache"]))
         if len(self.data) == 0:
             raise RuntimeError(f"no portraits with a face in {x['cache']}")
-        self.terms = {k: float(v) for k, v in x.get("terms", {}).items() if float(v) != 0}
+        # terms: {name: λ} or {name: {lambda: λ, <setup options>}}
+        self.terms, self.term_opts = {}, {}
+        for k, v in x.get("terms", {}).items():
+            opts = dict(v) if isinstance(v, dict) else {"lambda": v}
+            opts = {o: os.path.expandvars(w) if isinstance(w, str) else w for o, w in opts.items()}
+            lam = float(opts.pop("lambda", 1.0))
+            if lam != 0:
+                self.terms[k], self.term_opts[k] = lam, opts
         unknown = set(self.terms) - set(L.TERMS)
         if unknown:
             raise KeyError(f"unknown loss terms {unknown}; registered: {sorted(L.TERMS)}")
@@ -98,7 +108,7 @@ class XHatLoss:
         self.alphas = sched.alphas_cumprod.to(device)
         self.rng = random.Random(cfg.get("seed", 0) + 1)
         for name in self.terms:
-            L.TERMS[name].setup(device=device)  # loads its network once
+            L.TERMS[name].setup(device=device, **self.term_opts[name])  # loads its network once
 
     def _encode(self, texts):
         ids = self.tok(texts, padding="max_length", max_length=self.tok.model_max_length, truncation=True,
