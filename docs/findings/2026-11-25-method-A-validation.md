@@ -57,3 +57,20 @@ enough. Consequences:
 rise) at the same identity / outside-face cost — but faces age more (+0.46 at 1.5): the AU network partly reads
 wrinkles as "sad". For angry, still no gain (global early-step changes dominate, see the gate note). Keep λ_AU = 3e-4
 for the main run and use the attribute term + gate against aging; au3 goes to the ablation table.
+
+## Update: full method (A + CelebA attribute term, λ_attr 0.023; Colab jobs 07/08)
+
+| method | Δ age bin [CI] | recognized | identity cos | LPIPS outside | skin ΔE |
+|---|---|---|---|---|---|
+| vanilla angry @1.0 / @1.5 | +0.33 / +0.47 | 28% / 52% | 0.51 / 0.35 | 0.36 / 0.46 | 14.4 / 19.9 |
+| angry A @1.0 / @1.5 | +0.34 / +0.45 | 21% / 40% | 0.49 / 0.38 | 0.39 / 0.47 | 15.0 / 20.2 |
+| **angry full @1.0 / @1.5** | +0.24 / +0.34 | 17% / 33% | 0.54 / 0.38 | 0.38 / 0.47 | 14.5 / 19.1 |
+| sad A @1.5 / @2.0 | +0.17 / +0.00 | 4% / 63% | 0.49 / 0.24 | 0.41 / 0.57 | 14.9 / 35.4 |
+| **sad full @1.5 / @2.0** | +0.16 / +0.10 | 3% / 40% | 0.55 / 0.30 | 0.38 / 0.54 | 13.2 / 30.8 |
+
+**Takeaway:** the attribute term lowers the age shift of the angry slider (+0.34 vs. +0.47 at 1.5) but it also
+weakens the expression (33% vs. 52%); at matched recognition (full @1.5 33% vs. vanilla @1.0 28%) the age shift is
+the same (+0.34 vs. +0.33). So without the gate the new loss mostly trades strength for less aging. Sad: the
+attribute term also makes the slider weaker (40% vs. 63% at 2.0). Next: the gated full method (jobs 10/11), where
+the global changes are removed by g(t)·M and the loss only has to handle the face itself; compare at matched
+recognition with "vanilla + g(t)·M" (docs/findings/2026-11-25-face-mask-and-gate.md).
