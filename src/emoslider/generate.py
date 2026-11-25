@@ -196,6 +196,8 @@ def main():
     ap.add_argument("--lora", help="slider .safetensors")
     ap.add_argument("--name", help="method name for the slider (e.g. vanilla_angry)")
     ap.add_argument("--target", choices=["angry", "sad", "happy"], help="slider: emotion it should produce")
+    ap.add_argument("--face-mask", action="store_true",
+                    help="slider: apply it only inside the face mask M of the same-seed reference (SegFormer parser)")
     ap.add_argument("--slider-start", type=int, default=0, help="slider: keep it off for the first n steps")
     ap.add_argument("--scales", nargs="+", type=float, default=[0.5, 1.0, 1.5])
     ap.add_argument("--limit-seeds", type=int, help="only the first n seeds (smoke test)")
@@ -220,13 +222,24 @@ def main():
                                 train_method=meta.get("train_method", "noxattn"))
         network.load(args.lora)
 
+    mask_fn = None
+    if args.face_mask:
+        from PIL import Image
+
+        from .metrics import FaceParser, soft_face_mask
+
+        parser = FaceParser()
+
+        def mask_fn(paths):  # references are generated first by run(), so they exist here
+            return soft_face_mask(parser, [Image.open(p).convert("RGB") for p in paths]).to(pipe.device)
+
     def cell_filter(c):
         return (not args.ages or c.age in args.ages) and (not args.genders or c.gender in args.genders)
 
     meta = run(pipe, protocol, Path(args.out), args.split, args.method, emotions=args.emotions, name=args.name, target=args.target,
                scales=args.scales, k=args.k, network=network, limit_seeds=args.limit_seeds,
                batch_size=args.batch_size, cell_filter=cell_filter,
-               slider_start=args.slider_start)
+               slider_start=args.slider_start, mask_fn=mask_fn)
     print("metadata:", meta)
 
 
