@@ -24,6 +24,6 @@ xhat:
   terms:
     au: {lambda: 3.0e-4, tau: 1.5}
     identity: 6.0e-3
-    attributes: {lambda: 1.0, ckpt: "${CS485_ATTR_CKPT}"}
+    attributes: {lambda: 2.3e-2, ckpt: "${CS485_ATTR_CKPT}"}
     lpips_outside: 6.5e-2
     face_color: 3.5
