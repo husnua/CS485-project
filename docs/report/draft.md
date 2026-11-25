@@ -15,7 +15,7 @@ imports the skin tone and look of the dataset. We propose an expression-only sli
 decodes the model's clean-image estimate x̂₀ with and without the slider and asks the emotion's action units to
 appear (LibreFace) while identity (ArcFace), age/gender/hair attributes (CelebA classifier), everything outside the
 face (LPIPS) and the face colour stay unchanged, and (2) a face-only slider architecture gated by a face mask and a
-learned per-timestep weight. [TODO: headline result].
+learned per-timestep weight. [TODO: headline result — validation so far: at matched anger recognition (53% vs. 57%) the full method with the time gate shifts the age bin by +0.21 vs. +0.46 for the gated Concept Slider, identity 0.61 vs. 0.60; confirm on test seeds].
 
 ## 1. Introduction
 - Problem: emotion words change more than the expression (pilot, Table I; Wei et al. 2026 report this bias in
@@ -105,6 +105,8 @@ Method A (AU + identity + LPIPS-out + face colour, no attribute term), validatio
   identity). Global changes (lighting, clothes, hair, B/W) are made at early denoising steps, which our late-t x̂₀
   terms do not see → motivates g(t) (§3.3). See `docs/findings/2026-11-25-method-A-validation.md`.
 ### 5.3 Ablations [TODO: each term off; M; g(t)]
+- Full method vs. method A (no attribute term), both gated, angry @2.0: Δage +0.21 vs. +0.42 at 53% / 58%
+  recognition → the attribute term removes the aging. `docs/findings/2026-11-25-full-method-with-gate.md`.
 - Inference-time gate (slider off for the first 5 of 25 steps), vanilla angry @1.5: recognized 48% vs. 50%,
   identity 0.60 vs. 0.38, LPIPS-out 0.13 vs. 0.43, skin ΔE 4.6 vs. 20.3, Δage +0.37 vs. +0.53 (prompt +0.30).
   Known trick (Concept Sliders) → baseline row "vanilla + gate". `docs/findings/2026-11-25-inference-time-gate.md`.
