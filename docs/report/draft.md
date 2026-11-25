@@ -98,6 +98,12 @@ LPIPS-out 0.065, face colour 3.5 (docs/findings/2026-11-25-loss-terms-and-kdef.m
 | KDEF image sad slider @1.5 / 2.0 | +0.15 / −0.96 | 41 / 54 % | 0.29 / 0.08 | 0.49 / 0.64 | 3 / 0 % | 28.5 / 50.4 |
 
 ### 5.2 Our method [TODO: val_colab results of new_*_A, new_*_A_au3, new_* (full)]
+Method A (AU + identity + LPIPS-out + face colour, no attribute term), validation seeds, 120 pairs:
+- **Sad:** 63% recognized at scale 2.0 with Δage +0.00 [−0.23, 0.23] and identity 0.24, vs. the KDEF image slider
+  41% at 1.5 (same identity 0.24) and 50% at 2.0 (broken images, identity 0.05). The text sad slider alone: ≤ 8%.
+- **Angry:** no gain over the vanilla slider (40% vs. 52% recognized at 1.5, same age shift +0.45 / +0.47, same
+  identity). Global changes (lighting, clothes, hair, B/W) are made at early denoising steps, which our late-t x̂₀
+  terms do not see → motivates g(t) (§3.3). See `docs/findings/2026-11-25-method-A-validation.md`.
 ### 5.3 Ablations [TODO: each term off; M; g(t)]
 ### 5.4 Test-set results at matched expression strength [TODO D13]
 ### 5.5 Human study [TODO #8]
