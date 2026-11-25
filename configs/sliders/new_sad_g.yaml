@@ -1,0 +1,33 @@
+# new_sad_g: full method (new_sad.yaml) + time gate g(t) as a step function: the slider is trained only for
+# t <= ~800 (late 80% of the chain) and used with `generate --slider-start 5` (docs/findings/2026-11-25-inference-time-gate.md).
+# Our method for sadness: KDEF image slider (the text slider cannot make sad faces) + new loss on decoded x̂₀.
+# KDEF stays local / in a private Drive folder (no redistribution). λ from probe_grads; tune on validation seeds.
+name: new_sad_g
+target_emotion: sad
+kdef_root: "${CS485_KDEF}"                      # local: C:/Users/husnu/datasets/KDEF_and_AKDEF/KDEF
+kdef_ids: [F03, F13, F31, M11, M14, M32]
+prompt: "a photo of a person, facial expression"
+rank: 4
+alpha: 1.0
+train_method: noxattn
+lr: 2.0e-4
+steps: 1000
+scale_min: 1.0
+scale_max: 1.0
+save_every: 250
+seed: 0
+face_pad: 1.0
+t_min: 0
+t_max: 800
+xhat:
+  cache: "${CS485_PORTRAITS}"
+  t_min: 100
+  t_max: 400
+  batch_size: 1
+  every: 1
+  terms:
+    au: {lambda: 3.0e-4, tau: 1.5}
+    identity: 6.0e-3
+    attributes: {lambda: 2.3e-2, ckpt: "${CS485_ATTR_CKPT}"}
+    lpips_outside: 6.5e-2
+    face_color: 3.5
