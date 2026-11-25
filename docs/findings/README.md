@@ -25,3 +25,4 @@ One file per experiment or finding: `YYYY-MM-DD-short-name.md`. Keep it short; c
 | 2026-11-25 | [Our loss (method A): sad 63% recognized without aging; angry no gain (early-step changes)](2026-11-25-method-A-validation.md) | Hüsnü |
 | 2026-11-25 | [Slider off for the first 5 steps: same expression, identity 0.38→0.60, LPIPS-out 0.43→0.13](2026-11-25-inference-time-gate.md) | Hüsnü |
 | 2026-11-25 | [Gate + face mask at inference: 65% angry, identity 0.58, LPIPS-out 0.09; aging remains](2026-11-25-face-mask-and-gate.md) | Hüsnü |
+| 2026-11-25 | [Full method + gate: at matched anger, age shift +0.21 vs. +0.46 (gated vanilla)](2026-11-25-full-method-with-gate.md) | Hüsnü |
