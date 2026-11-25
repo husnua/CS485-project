@@ -104,7 +104,28 @@ Method A (AU + identity + LPIPS-out + face colour, no attribute term), validatio
 - **Angry:** no gain over the vanilla slider (40% vs. 52% recognized at 1.5, same age shift +0.45 / +0.47, same
   identity). Global changes (lighting, clothes, hair, B/W) are made at early denoising steps, which our late-t x̂₀
   terms do not see → motivates g(t) (§3.3). See `docs/findings/2026-11-25-method-A-validation.md`.
-### 5.3 Ablations [TODO: each term off; M; g(t)]
+### 5.3 Ablations
+Test split, angry @2.0, full method = ours with g·M (64% recognized, Δage +0.12 [0.03, 0.20], identity 0.58).
+`docs/findings/2026-11-25-test-ablations.md`.
+
+| Removed | Recognized | Δage [95% CI] | Identity | LPIPS-out | Skin ΔE |
+|---|---|---|---|---|---|
+| — (full) | 64% | +0.12 [0.03, 0.20] | 0.58 | 0.08 | 4.2 |
+| mask M | 71% | +0.16 [0.07, 0.25] | 0.51 | 0.14 | 5.3 |
+| gate g(t) | 38% | +0.26 [0.14, 0.37] | 0.47 | 0.28 | 15.2 |
+| g and M | 41% | +0.27 [0.10, 0.42] | 0.27 | 0.49 | 25.4 |
+| attributes | 66% | +0.21 [0.13, 0.30] | 0.62 | 0.08 | 3.9 |
+| au | 17% | −0.05 [−0.13, 0.02] | 0.75 | 0.07 | 3.5 |
+| identity | 64% | +0.10 [−0.04, 0.22] | 0.44 | 0.11 | 4.5 |
+| lpips_outside | 68% | +0.12 [0.04, 0.19] | 0.61 | 0.09 | 4.0 |
+| face_color | 62% | +0.13 [0.06, 0.21] | 0.59 | 0.08 | 6.1 |
+| all loss terms (Concept Slider + g·M) | 64% | +0.34 [0.25, 0.43] | 0.57 | 0.10 | 6.1 |
+
+The gate is the largest component; the attribute term removes the aging; the AU term carries the expression; the
+identity and colour terms each protect their own measure; lpips_outside is redundant once M is used.
+One training seed per row.
+
+Validation (earlier):
 - Full method vs. method A (no attribute term), both gated, angry @2.0: Δage +0.21 vs. +0.42 at 53% / 58%
   recognition → the attribute term removes the aging. `docs/findings/2026-11-25-full-method-with-gate.md`.
 - Inference-time gate (slider off for the first 5 of 25 steps), vanilla angry @1.5: recognized 48% vs. 50%,
