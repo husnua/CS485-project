@@ -43,3 +43,17 @@ enough. Consequences:
 2. this is direct evidence for Stage 5: a **time gate g(t)** that switches the slider off at early t (and the face
    mask M) should remove exactly these global changes — next thing to implement (issue #6);
 3. alternatively sample x_t for the x̂ terms by running the slider-on chain from noise (costly).
+
+## Update: AU weight ×3 (`*_A_au3`, Colab jobs 05/06)
+
+| method | Δ age bin [CI] | recognized | identity cos | LPIPS outside | skin ΔE | ΔAU1 | ΔAU4 | ΔAU15 |
+|---|---|---|---|---|---|---|---|---|
+| sad A @1.5 / @2.0 | +0.17 / +0.00 | 4% / 63% | 0.49 / 0.24 | 0.41 / 0.57 | 14.9 / 35.4 | 0.15 / 0.57 | 1.68 / 2.33 | 0.02 / 0.15 |
+| **sad A_au3 @1.5 / @2.0** | +0.46 / +0.23 | **32% / 73%** | 0.44 / 0.23 | 0.41 / 0.57 | 14.6 / 36.0 | 0.32 / 1.18 | 2.99 / 3.17 | 0.07 / 0.42 |
+| angry A @1.0 / @1.5 | +0.34 / +0.45 | 21% / 40% | 0.49 / 0.38 | 0.39 / 0.47 | 15.0 / 20.2 | | 1.60 / 2.06 | |
+| angry A_au3 @1.0 / @1.5 | +0.33 / +0.50 | 27% / 35% | 0.47 / 0.30 | 0.38 / 0.47 | 14.4 / 17.7 | | 1.96 / 1.64 | |
+
+**Takeaway:** for sad, 3× AU makes the slider express earlier and stronger (73% at 2.0, the sad AUs 1/4/15 all
+rise) at the same identity / outside-face cost — but faces age more (+0.46 at 1.5): the AU network partly reads
+wrinkles as "sad". For angry, still no gain (global early-step changes dominate, see the gate note). Keep λ_AU = 3e-4
+for the main run and use the attribute term + gate against aging; au3 goes to the ablation table.
