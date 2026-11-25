@@ -8,13 +8,13 @@
 
 ```
 Stage 0  Setup                                              ✅ done
-Stage 1  Evaluation pipeline + training-free baselines      ─┐  in progress
-Stage 2  Vanilla Concept Sliders (angry, sad) = baseline    ─┤  in progress (angry done)
-Stage 3  Loss terms (AU, identity, attributes, outside)     ─┘  shared x̂₀ code ready → terms open
-Stage 4  New loss: retrain sliders with L_CS + new terms        needs Stage 2 + ≥1 term of Stage 3
-Stage 5  Face-only slider g(t)·M                                can start now (hooks in lora.py)
-Stage 6  Full evaluation, ablations, human study                needs Stage 4 (+5)
-Stage 7  Report → feedback → final report & presentation        drafting can start any time
+Stage 1  Evaluation pipeline + training-free baselines      ─┐  ✅ mostly (2nd age/expr model open)
+Stage 2  Vanilla Concept Sliders (angry, sad) = baseline    ─┤  ✅ done (text angry, text sad fails, KDEF sad)
+Stage 3  Loss terms (AU, identity, attributes, outside)     ─┘  ✅ done (+ face colour)
+Stage 4  New loss: retrain sliders with L_CS + new terms        ✅ done (A, AU×3, full)
+Stage 5  Face-only slider g(t)·M                                ✅ v1 (step gate + mask); learned g(t) open
+Stage 6  Full evaluation, ablations, human study                🟡 test angry+sad done; ablations on test, happy, human study open
+Stage 7  Report → feedback → final report & presentation        🟡 draft in docs/report/draft.md; Overleaf open
 ```
 
 **When does our method start training?** As soon as the first loss term works with the shared x̂₀ code
@@ -55,7 +55,7 @@ within GPU memory. Stage 3 must answer this early.
 - [x] Shared storage: Drive folder with `checkpoints/` and `results/` — D3
 - [x] Colab Pro accounts / budget sorted — D4
 - [ ] Move pilot notebooks into `notebooks/` (outputs cleared), extract shared code into `src/`
-- [ ] One person accepts KDEF terms and puts it on Drive (only needed if the sad text slider fails) — D9
+- [x] KDEF terms accepted; data only local + private Drive (no redistribution) — D9
 - [x] Freeze the **test protocol**: 30 new test seeds, 6 cells (25/45/65 × W/M), 4 expressions, 25 steps, CFG 7.5,
       512 px. Write seeds to `configs/test_protocol.yaml` and never train on them — D12 ✅
 
@@ -67,7 +67,7 @@ One script: `images/ → results table`, so every method is judged the same way.
 - [ ] Metrics
   - [~] Age: ViT age classifier (pilot) ✅ + **second age model** (test-only, TODO): MiVOLO, fallback FairFace — D6
   - [~] Expression: ViT expression classifier ✅ + **second expression classifier** (test-only, HSEmotion — TODO)
-  - [ ] (TODO) AUs: AU1, AU4, AU5, AU15, AU17 intensities (LibreFace)
+  - [x] AUs: AU1, AU4, AU5, AU15, AU17 intensities (LibreFace) — also used in training
   - [x] Identity vs. same-seed neutral (face-recognition model **different** from the training ArcFace): FaceNet (VGGFace2) — D7
   - [x] Outside-face change: LPIPS outside the face-parsing mask
   - [x] Style switch: grayscale detector, framing/crop change, hair-colour change
@@ -75,7 +75,7 @@ One script: `images/ → results table`, so every method is judged the same way.
 - [ ] Reproduce proposal Table I on the new 30 test seeds (sanity check)
 - [ ] Baselines: emotion word in prompt; “calm” control; neutral prompt for first k steps; training-free masked
       mixing of predictions (with E)
-- [ ] “Same expression strength” matching procedure (scale search to mean target-emotion prob. 0.6 on validation seeds) — D13
+- [x] “Same expression strength” matching procedure (scales picked on validation, used on test) (scale search to mean target-emotion prob. 0.6 on validation seeds) — D13
 - **Milestone M1:** baseline results table for all training-free baselines.
 
 ## Stage 2 — Vanilla Concept Sliders (baseline) · Stream B · [#7](https://github.com/husnua/CS485-project/issues/7)
@@ -83,7 +83,7 @@ One script: `images/ → results table`, so every method is judged the same way.
 - [x] Own trainer in `src/` (no fork, D5): `train_slider.py` + `lora.py`; official repo only as reference for L_CS
 - [x] Angry slider (text): trained + evaluated on validation seeds — ages faces more than the prompt (docs/findings/2026-11-24-vanilla-angry-slider.md)
 - [x] Sad slider (text) with muscle-description prompt — **fails** (2–8% recognized, changes skin tone/clothes): docs/findings/2026-11-25-vanilla-sad-and-simple-sliders.md
-- [ ] If sad text slider fails (AU1/AU15 not up, classifier still 0/60): image-based slider with 4–6 neutral/sad pairs from KDEF (fallback: hand-picked SD1.5 pairs) — D9 — trainer ready (`train_image_slider.py`, `configs/sliders/image_sad.yaml`), KDEF registration sent, waiting for the mail
+- [x] If sad text slider fails (AU1/AU15 not up, classifier still 0/60): image-based slider with 4–6 neutral/sad pairs from KDEF (fallback: hand-picked SD1.5 pairs) — D9 — trainer ready (`train_image_slider.py`, `configs/sliders/image_sad.yaml`), KDEF registration sent, waiting for the mail
 - [x] Concept Sliders with and without “preserve” words (baseline) — without kept words ages less but removes clothes / changes skin tone
 - [~] Generate training set: neutral SD1.5 portraits, W/M, ages 20–70 **except 25/45/65**, non-test seeds — `train_data.py`
 - **Milestone M2:** vanilla sliders evaluated at scales 0.5 / 1 / 1.5 → confirms the problem exists for sliders too.
@@ -106,24 +106,24 @@ Pipeline for every term: noisy neutral latent at late step t → one UNet pass �
 
 Add terms one at a time, evaluate after each (this also produces the ablations):
 
-- [ ] L_CS + AU term (τ, which AUs, which t range)
-- [ ] + identity term
-- [ ] + attribute term
-- [ ] + background LPIPS term
-- [ ] Tune λ_AU, λ_id, λ_attr, λ_bg, τ on a **validation** seed set (not test): staged grid, ≈10 short runs per slider — D14
+- [x] L_CS + AU term (τ 2 angry / 1.5 sad, t 100–400)
+- [x] + identity term
+- [x] + attribute term (removes the aging — docs/findings/2026-11-25-full-method-with-gate.md)
+- [x] + background LPIPS term (+ face colour)
+- [~] λ from gradient probe + AU×3 step; full grid not run — Tune λ_AU, λ_id, λ_attr, λ_bg, τ on a **validation** seed set (not test): staged grid, ≈10 short runs per slider — D14
 - **Milestone M4:** angry & sad sliders that beat vanilla sliders on age shift without losing expression strength.
 
 ## Stage 5 — Face-only slider g(t)·M · Stream E · [#6](https://github.com/husnua/CS485-project/issues/6)
 
-- [ ] Multiply each LoRA output by `g(t)·M` (M resized to each UNet resolution)
-- [ ] `g(t)`: learned per-timestep weight; compare with fixed start-step baseline
-- [ ] Mask M at inference: two-pass — BiSeNet on the same-seed slider-off image (D10)
-- [ ] Combine with Stage 4 loss
+- [x] Multiply each LoRA output by `g(t)·M` (M resized to each UNet resolution)
+- [~] `g(t)`: step function done (`--slider-start`, `slider_start_frac`); learned g(t) open
+- [x] Mask M at inference (`--face-mask`, SegFormer parser) — two-pass — BiSeNet on the same-seed slider-off image (D10)
+- [x] Combine with Stage 4 loss (`new_angry_g`; sad: gate removes the expression → sad stays ungated)
 - **Milestone M5:** final method = new loss + g(t)·M.
 
 ## Stage 6 — Full evaluation, ablations, human study · all · [#8](https://github.com/husnua/CS485-project/issues/8)
 
-- [ ] All methods × scales 0.5/1/1.5 × matched expression strength on the frozen test protocol
+- [~] Test split done for the main rows (docs/findings/2026-11-25-test-angry.md); all methods × scales 0.5/1/1.5 × matched expression strength on the frozen test protocol
 - [ ] Ablations: each loss term, M, g(t)
 - [ ] Happy sanity check: our changes must not hurt happy (proposal §IV)
 - [ ] Human study: blind raters judge (a) is it sad/angry, (b) which face looks older (incl. 45-year-old men) — Google Forms, 15–20 raters, 3 methods (D11)
