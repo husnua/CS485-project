@@ -1,0 +1,18 @@
+# Vanilla Concept Slider for happy (sanity check, proposal §IV: our changes must not hurt happy).
+name: vanilla_happy
+target_emotion: happy
+target: neutral
+positive: happy
+negative: neutral
+prompt_mode: templated      # protocol prompt with training ages/genders (= Concept Sliders "with kept words": age, gender)
+eta: 4.0
+rank: 4
+alpha: 1.0
+train_method: noxattn
+lr: 2.0e-4
+steps: 1000
+max_denoising_steps: 50
+denoise_cfg: 3.0
+bidirectional: true
+save_every: 250
+seed: 0
