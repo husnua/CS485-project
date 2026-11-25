@@ -34,6 +34,9 @@ DEFAULTS = dict(
     eta=4.0, rank=4, alpha=1.0, train_method="noxattn", lr=2e-4, steps=1000, batch_size=1,
     max_denoising_steps=50, denoise_cfg=3.0, bidirectional=True, save_every=250, seed=0, dtype="bfloat16",
     gradient_checkpointing=True, resolution=512,
+    # time gate g(t) as a step function (Stage 5): slider off for the first fraction of the denoising chain, and L_CS
+    # only trained at later steps. 0.2 ≈ `generate --slider-start 5` of 25 steps (t ≲ 800).
+    slider_start_frac=0.0,
 )
 
 
@@ -102,7 +105,8 @@ def train(cfg: dict, out_dir: Path, extra_loss_fn=None, log_every: int = 25):
         c_pos = encode(tok, te, [p[1] for p in trip], device)
         c_neg = encode(tok, te, [p[2] for p in trip], device)
         s = rng.choice([1.0, -1.0]) if cfg["bidirectional"] else 1.0
-        k = rng.randint(1, K - 1)
+        k0 = max(1, round(cfg["slider_start_frac"] * K))
+        k = rng.randint(k0, K - 1)
 
         # 2. partial denoising with the slider on (no grad)
         sched.set_timesteps(K, device=device)
@@ -110,7 +114,8 @@ def train(cfg: dict, out_dir: Path, extra_loss_fn=None, log_every: int = 25):
         net.set_multiplier(s)
         with torch.no_grad():
             cond2 = torch.cat([uncond.expand(B, -1, -1), c_tgt])
-            for t in sched.timesteps[:k]:
+            for i, t in enumerate(sched.timesteps[:k]):
+                net.set_multiplier(s if i >= k0 or cfg["slider_start_frac"] == 0 else 0.0)
                 e = unet(torch.cat([x, x]), t, encoder_hidden_states=cond2).sample
                 eu, ec = e.chunk(2)
                 x = sched.step(eu + cfg["denoise_cfg"] * (ec - eu), t, x).prev_sample
