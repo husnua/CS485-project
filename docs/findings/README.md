@@ -28,6 +28,7 @@ One file per experiment or finding: `YYYY-MM-DD-short-name.md`. Keep it short; c
 | 2026-11-25 | [Full method + gate: at matched anger, age shift +0.21 vs. +0.46 (gated vanilla)](2026-11-25-full-method-with-gate.md) | Hüsnü |
 | 2026-11-25 | [Trained with gate: at 64% anger, age +0.16 vs. +0.36 (vanilla g·M) / +0.47 (Concept Slider); sad open](2026-11-25-trained-gate.md) | Hüsnü |
 | 2026-11-25 | [TEST, angry: Δage +0.12 (ours) vs. +0.34 (Concept Slider + g·M) at 64% recognition](2026-11-25-test-angry.md) | Hüsnü |
+| 2026-11-25 | [TEST ablations: gate is the biggest part; attribute term removes aging; lpips_outside redundant with M](2026-11-25-test-ablations.md) | Hüsnü |
 | 2026-11-25 | [TEST, sad: HSEmotion recognizes 64.4% for ours and 65.6% for KDEF](2026-11-25-sad-hsemotion.md) | Utku's evaluation branch |
 | 2026-11-25 | [Validation, sad: landmark transfer improves identity with a loss in recognition](2026-11-25-sad-expression-transfer.md) | Utku's evaluation branch |
 | 2026-11-25 | [Validation pilot, sad: two- and three-step slider delays on 12 portraits](2026-11-25-sad-short-gate.md) | Utku's evaluation branch |
