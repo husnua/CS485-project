@@ -61,6 +61,19 @@ class _Todo(Term):
         raise NotImplementedError(f"this loss term is not implemented yet — see {self.issue}")
 
 
+@register("face_color")
+class FaceColorTerm(Term):
+    """Extra preservation term (not in the proposal; added after the KDEF slider changed skin tone, see
+    docs/findings): squared difference of the mean colour inside the face mask, x̂_on vs. x̂_off, in [-1,1] RGB."""
+
+    def __call__(self, b):
+        m = b.masks
+        n = m.sum((2, 3)) + 1e-6
+        c_on = (b.x_on * m).sum((2, 3)) / n
+        c_off = (b.x_off * m).sum((2, 3)) / n
+        return ((c_on - c_off) ** 2).sum(1).mean()
+
+
 @register("au")
 class AUTerm(Term):
     """#3 λ_AU term (LibreFace, au.py): Σ_k max(0, τ − AU_k(x̂_on))² over the target emotion's AUs

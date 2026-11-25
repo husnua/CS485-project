@@ -1,0 +1,32 @@
+# new_angry_A: new_angry without the CelebA attribute term (classifier not trained yet); λ from probe_grads,
+# ratio 1 (|λ∇term| ≈ |∇L_CS|, docs/findings/2026-11-25-loss-terms-and-kdef.md). Paths via env vars.
+name: new_angry_A
+target_emotion: angry
+target: neutral
+positive: angry
+negative: neutral
+prompt_mode: templated
+eta: 4.0
+rank: 4
+alpha: 1.0
+train_method: noxattn
+lr: 0.0002
+steps: 1000
+max_denoising_steps: 50
+denoise_cfg: 3.0
+bidirectional: true
+save_every: 250
+seed: 0
+xhat:
+  cache: ${CS485_PORTRAITS}
+  t_min: 100
+  t_max: 400
+  batch_size: 1
+  every: 1
+  terms:
+    au:
+      lambda: 0.0003
+      tau: 2.0
+    identity: 0.006
+    lpips_outside: 0.065
+    face_color: 3.5

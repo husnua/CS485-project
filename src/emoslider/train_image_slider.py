@@ -85,7 +85,9 @@ def train(cfg: dict, out_dir: Path, log_every: int = 25):
 
     cfg = {**DEFAULTS, **cfg}
     if "kdef_ids" in cfg:
-        cfg["pairs"] = kdef_pairs(cfg["kdef_root"], cfg["kdef_ids"], cfg["target_emotion"])
+        import os
+
+        cfg["pairs"] = kdef_pairs(os.path.expandvars(cfg["kdef_root"]), cfg["kdef_ids"], cfg["target_emotion"])
     missing = [p[k] for p in cfg["pairs"] for k in ("neutral", "emotion") if not Path(p[k]).exists()]
     if missing:
         raise FileNotFoundError(f"missing pair images: {missing[:4]}")
@@ -101,13 +103,19 @@ def train(cfg: dict, out_dir: Path, log_every: int = 25):
     # data: encode all pairs once, then free the VAE
     vae = AutoencoderKL.from_pretrained(protocol["model_id"], subfolder="vae", variant="fp16", dtype=dtype).to(device)
     out_dir = Path(out_dir)
-    (out_dir / f"{cfg['name']}_crops").mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # KDEF crops are KDEF stimuli: save them only to an explicitly given LOCAL folder, never next to the checkpoint
+    # (the checkpoint folder may be the shared Drive).
+    crops_dir = Path(cfg["save_crops_dir"]) if cfg.get("save_crops_dir") else None
+    if crops_dir:
+        crops_dir.mkdir(parents=True, exist_ok=True)
     neg_imgs, pos_imgs = [], []
     for i, p in enumerate(cfg["pairs"]):
         n = square_face_crop(Image.open(p["neutral"]), cfg["face_pad"], cfg["resolution"])
         s = square_face_crop(Image.open(p["emotion"]), cfg["face_pad"], cfg["resolution"])
-        n.save(out_dir / f"{cfg['name']}_crops" / f"{i}_neutral.png")  # local check only; do not share KDEF crops
-        s.save(out_dir / f"{cfg['name']}_crops" / f"{i}_emotion.png")
+        if crops_dir:
+            n.save(crops_dir / f"{cfg['name']}_{i}_neutral.png")
+            s.save(crops_dir / f"{cfg['name']}_{i}_emotion.png")
         neg_imgs.append(n)
         pos_imgs.append(s)
     lat_neg = encode_images(vae, neg_imgs, device, dtype)
@@ -121,6 +129,11 @@ def train(cfg: dict, out_dir: Path, log_every: int = 25):
     net = SliderNetwork(unet, rank=cfg["rank"], alpha=cfg["alpha"], train_method=cfg["train_method"])
     opt = torch.optim.AdamW(list(net.trainable_parameters()), lr=cfg["lr"])
     cond = encode(tok, te, [cfg["prompt"]], device)
+    xhat = None
+    if cfg.get("xhat"):  # our method: same x̂₀ loss terms as the text sliders (xhat.py / losses.py)
+        from .xhat import XHatLoss
+
+        xhat = XHatLoss(cfg, tok, te, protocol["model_id"], dtype, device)
 
     (out_dir / f"{cfg['name']}_config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
     log = open(out_dir / f"{cfg['name']}_log.csv", "a", encoding="utf-8")
@@ -143,13 +156,18 @@ def train(cfg: dict, out_dir: Path, log_every: int = 25):
         net.set_multiplier(-scale)
         loss_neg = F.mse_loss(unet(noisy(lat_neg[i:i + 1]), t, encoder_hidden_states=cond).sample.float(), noise)
         (loss_neg / 2).backward()
+        extra = {}
+        if xhat is not None:  # alternate the slider direction for the x̂ terms (AU term only acts on s > 0)
+            l2, extra = xhat(net=net, unet=unet, s=scale if step % 2 else -scale, step=step)
+            if l2.requires_grad:
+                l2.backward()
         opt.step()
         net.set_multiplier(0.0)
 
         if step % log_every == 0 or step == 1:
             row = dict(step=step, loss=(float(loss_pos) + float(loss_neg)) / 2, loss_pos=float(loss_pos),
                        loss_neg=float(loss_neg), pair=i, t=int(t), sec=round(time.time() - t0, 1),
-                       mem_gb=round(torch.cuda.max_memory_allocated() / 2**30, 2))
+                       mem_gb=round(torch.cuda.max_memory_allocated() / 2**30, 2), **extra)
             log.write(json.dumps(row) + "\n")
             log.flush()
             bar.set_postfix(loss=f"{row['loss']:.4f}", mem=f"{row['mem_gb']}G")

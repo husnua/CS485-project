@@ -21,3 +21,4 @@ One file per experiment or finding: `YYYY-MM-DD-short-name.md`. Keep it short; c
 | 2026-11-24 | [Pipeline smoke test, fp16 → bf16](2026-11-24-pipeline-smoke-test.md) | Hüsnü |
 | 2026-11-24 | [Vanilla angry slider ages faces more than the prompt](2026-11-24-vanilla-angry-slider.md) | Hüsnü |
 | 2026-11-25 | [Sad text slider fails; angry without kept words](2026-11-25-vanilla-sad-and-simple-sliders.md) | Hüsnü |
+| 2026-11-25 | [KDEF sad slider works but copies KDEF look; loss terms + λ probe](2026-11-25-loss-terms-and-kdef.md) | Hüsnü |

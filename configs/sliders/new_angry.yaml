@@ -24,7 +24,8 @@ xhat:
   batch_size: 1
   every: 1
   terms:
-    au: {lambda: 1.0, tau: 2.0}
-    identity: 1.0
+    au: {lambda: 3.0e-4, tau: 2.0}
+    identity: 6.0e-3
     attributes: {lambda: 1.0, ckpt: "${CS485_ATTR_CKPT}"}   # attr_resnet18.pt from train_attr.py
-    lpips_outside: 1.0
+    lpips_outside: 6.5e-2
+    face_color: 3.5
