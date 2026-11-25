@@ -1,0 +1,118 @@
+# Report draft — Angry, Not Older: Expression-Only Emotion Sliders for Text-to-Image Diffusion
+
+> Working draft in Markdown so everyone can edit it in the repo; it moves to the IEEE double-column Overleaf
+> template (≤ 8 pages + references, D17) when the numbers are final. `[TODO]` = needs results or a decision.
+> Numbers marked *val* are validation-seed results; final tables use the frozen test seeds (D12).
+
+## Abstract (draft, ~150 words)
+
+Text-to-image models do not edit facial expressions in isolation: asking Stable Diffusion 1.5 for an angry or sad
+face also makes the person look older, changes hair, clothes and photo style, and "sad" is almost never rendered.
+Concept Sliders, a popular LoRA-based editing method, inherit and even amplify these side effects: on our
+validation protocol an angry slider ages faces by half a decade and loses much of the identity, a text-based sad
+slider never produces sad faces, and an image-based sad slider trained on six KDEF pairs produces sadness but
+imports the skin tone and look of the dataset. We propose an expression-only slider: (1) a new training loss that
+decodes the model's clean-image estimate x̂₀ with and without the slider and asks the emotion's action units to
+appear (LibreFace) while identity (ArcFace), age/gender/hair attributes (CelebA classifier), everything outside the
+face (LPIPS) and the face colour stay unchanged, and (2) a face-only slider architecture gated by a face mask and a
+learned per-timestep weight. [TODO: headline result].
+
+## 1. Introduction
+- Problem: emotion words change more than the expression (pilot, Table I; Wei et al. 2026 report this bias in
+  eight models but give no remedy).
+- Concept Sliders give continuous control but nothing checks age or identity; our measurements show they make it
+  worse (Section 5.1).
+- Contributions:
+  1. A measurement protocol (frozen seeds, same-seed references, age / expression / identity / outside-face /
+     style / skin-tone metrics with held-out test models).
+  2. A new loss on decoded x̂₀ with an action-unit term and four preservation terms.
+  3. A face-only slider architecture `g(t)·M`. [TODO if Stage 5 lands]
+  4. Evidence that text sliders cannot express sadness and image sliders carry dataset bias, and that our loss
+     fixes the latter. [TODO confirm]
+
+## 2. Related work (literature review — required by the guideline)
+- **Diffusion models & SD1.5**: Ho et al. 2020 (DDPM, x̂₀ formula); Rombach et al. 2022 (latent diffusion).
+- **Editing / control**: Concept Sliders (Gandikota et al. 2024; text and image sliders); prompt-to-prompt style
+  attention editing; masked / region-restricted editing; LoRA (Hu et al. 2022). [TODO 2–3 more editing papers]
+- **Bias in generated faces**: Wei et al. 2026 (emotion-driven demographic bias in 8 models). [TODO: 1–2 more
+  T2I bias papers]
+- **Facial analysis used as supervision**: FACS (Ekman & Friesen 1978); LibreFace (Chang et al. 2024); ArcFace
+  (Deng et al. 2019); CelebA attributes (Liu et al. 2015); LPIPS (Zhang et al. 2018); face parsing (BiSeNet, Yu et
+  al. 2018 — we use a SegFormer face parser trained on CelebAMask-HQ, D19).
+
+## 3. Method
+
+### 3.1 Concept Slider (baseline)
+LoRA on the UNet's transformer blocks (rank 4, no cross-attention), scale s at inference. Text slider loss
+`L_CS = ‖ε_θ(x_t, c) − [ε(x_t, c) + s·η·(ε(x_t, c₊) − ε(x_t, c₋))]‖²` with x_t obtained by partially denoising
+with the slider on; trained bidirectionally (s = ±1). Image slider: pairs of the same person (neutral / emotion),
+same noise, slider +s on the emotion image and −s on the neutral image must both predict that noise.
+
+### 3.2 New loss on decoded x̂₀
+Neutral SD1.5 training portraits (training ages only, seeds ≥ 10000). Add noise at a late step t ∈ [100, 400],
+predict with slider off/on, `x̂₀ = (x_t − √(1−ᾱ_t) ε̂)/√ᾱ_t`, decode with the VAE (gradients through the "on" branch):
+
+`L = L_CS + λ_AU Σ_{k∈S} max(0, τ − AU_k(x̂_on))² + λ_id (1 − cos φ(x̂_on), φ(x̂_off)) + λ_attr ‖s(x̂_on) − s(x̂_off)‖²
+      + λ_bg LPIPS_out(x̂_on, x̂_off) + λ_col ‖c̄_face(x̂_on) − c̄_face(x̂_off)‖²`
+
+S = {AU4, AU5, AU17} for anger, {AU1, AU4, AU15} for sadness; the AU term only acts when s > 0. φ = ArcFace
+IR101, s = ResNet-18 on CelebA (Young, Male, Gray_Hair, Receding_Hairline, No_Beard), LPIPS-VGG outside the face
+mask, c̄_face = mean face colour (added after observing skin-tone shifts, not in the proposal). λ are set so that
+every term's gradient on the LoRA has the same norm as L_CS's (Section 4.4).
+
+### 3.3 Face-only slider `g(t)·M` [TODO Stage 5]
+
+## 4. Experimental setup
+
+### 4.1 Protocol
+SD1.5, 25 steps, CFG 7.5, 512 px, bfloat16 (float16 produced random NaN images on our GPU). Prompt "Photorealistic
+studio head-and-shoulders portrait of a {25,45,65}-year-old {woman, man}, {emotion} facial expression, …".
+Validation seeds 2000–2019 (all tuning), test seeds 1000–1029 (final numbers), training seeds ≥ 10000 with ages
+outside {25, 45, 65}. Every image is compared with the same-seed neutral image.
+
+### 4.2 Metrics (test models never used in training)
+Age: ViT age classifier (expected 10-year bin; Δ vs. reference, 95 % bootstrap CI, sign test). Expression:
+ViT expression classifier (recognition, target probability). Identity: FaceNet (VGGFace2) cosine. Outside-face
+change: LPIPS-Alex outside the face mask. Style: black-and-white switch, hair colour ΔE, face position, skin ΔE.
+AUs: LibreFace (also in training — reported as such). [TODO: second age / expression model, human study]
+
+### 4.3 Baselines
+Emotion word in the prompt ("calm" / "happy" controls), neutral prompt for the first k = 5 steps, vanilla text
+Concept Sliders with and without kept words, image-based Concept Slider (KDEF), [TODO masked mixing].
+
+### 4.4 Training details
+1000 steps, AdamW lr 2e-4, batch 1, η = 4, rank 4, α = 1. RTX 3070 Laptop (vanilla text slider 68 min, 2.2 GB;
+image slider 9 min) and Colab L4. λ: gradient-norm matching — AU 3e-4, identity 6e-3, attributes 0.023,
+LPIPS-out 0.065, face colour 3.5 (docs/findings/2026-11-25-loss-terms-and-kdef.md).
+
+## 5. Results
+
+### 5.1 Baselines (val, 120 pairs per row)
+| method | Δ age bin | recognized | identity | LPIPS out | B/W | skin ΔE |
+|---|---|---|---|---|---|---|
+| prompt "angry" | +0.30* | 34 % | 0.64 | 0.20 | 8 % | 8.3 |
+| angry slider (kept words) @1.0 / 1.5 | +0.48* / +0.53* | 30 / 50 % | 0.48 / 0.38 | 0.33 / 0.43 | 13 % | 14.2 / 20.3 |
+| angry slider (no kept words) @1.0 / 1.5 | +0.23* / +0.00 | 28 / 62 % | 0.53 / 0.32 | 0.32 / 0.40 | 5 / 3 % | 10.6 / 15.0 |
+| prompt "sad" | +0.26* | 6 % | 0.75 | 0.16 | 13 % | 7.6 |
+| text sad slider @1.5 | −0.22 | 8 % | 0.36 | 0.50 | 19 % | 17.6 |
+| KDEF image sad slider @1.5 / 2.0 | +0.15 / −0.96 | 41 / 54 % | 0.29 / 0.08 | 0.49 / 0.64 | 3 / 0 % | 28.5 / 50.4 |
+
+### 5.2 Our method [TODO: val_colab results of new_*_A, new_*_A_au3, new_* (full)]
+### 5.3 Ablations [TODO: each term off; M; g(t)]
+### 5.4 Test-set results at matched expression strength [TODO D13]
+### 5.5 Human study [TODO #8]
+
+## 6. Limitations
+- Classifiers as judges: the age classifier is unreliable on extreme expressions; AU model is also in training.
+- Haar-box crops instead of landmark alignment for ArcFace / LibreFace.
+- KDEF actors are 20–30-year-old Swedes; the image slider learns their look (Section 5.1).
+- [TODO]
+
+## 7. Conclusion [TODO]
+
+## Data and code
+Code: this repository (PyTorch). Data: SD1.5 generated portraits (our protocol, `configs/test_protocol.yaml`);
+CelebA (https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html, via `tpremoli/CelebA-attrs`); KDEF (Lundqvist, Flykt &
+Öhman 1998, https://kdef.se — no KDEF images are shown or redistributed); model cards: nateraw/vit-age-classifier,
+trpakov/vit-face-expression, jonathandinu/face-parsing, minchul/cvlface_arcface_ir101_webface4m, LibreFace,
+facenet-pytorch.

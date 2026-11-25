@@ -64,6 +64,8 @@ python -m emoslider.evaluate --out OUT
 | `src/emoslider/train_data.py` | neutral training portraits (train ages, seeds 10000+) cached with latents, face box, face mask |
 | `src/emoslider/xhat.py` | **new loss machinery**: x̂₀ with slider on/off → VAE decode with gradients → calls the loss terms |
 | `src/emoslider/train_image_slider.py` | image-based slider from neutral/emotion pairs of the same person (KDEF, D9) — keep KDEF local, never share it |
+| `src/emoslider/au.py`, `arcface.py`, `train_attr.py` | training-only networks of the loss: LibreFace AU, ArcFace IR101, CelebA attribute classifier |
+| `src/emoslider/probe_grads.py` | gradient norm of every loss term on the slider → λ |
 | `src/emoslider/losses.py` | **loss-term registry — add AU / identity / attribute / LPIPS terms here** (issues #3–#5) |
 
 ### Adding a loss term (issues #3, #4, #5)
@@ -74,6 +76,20 @@ python -m emoslider.evaluate --out OUT
 3. Set its λ in `configs/sliders/new_angry_example.yaml` (`xhat.terms`) and run a short test:
    `python -m emoslider.train_slider --config configs/sliders/new_angry_example.yaml --out CKPT --steps 20`
    — the log shows `loss_<term>` and peak memory.
+
+## Running long jobs on Colab (queue)
+
+Long trainings run on Colab Pro (L4/A100) through a small queue on the shared Drive (`cs485_project/`):
+
+- `code_snapshot/` — copy of `src/`, `configs/`, `requirements.txt` (`tools/sync_code_to_drive.sh` from a machine with
+  Google Drive for desktop; no git push needed)
+- `colab_queue/*.sh` — jobs, run in alphabetical order; `colab_queue/done/<job>.log` has the output and `EXIT <code>`;
+  `colab_queue/HEARTBEAT` shows what is running; an empty file `colab_queue/STOP` stops the runner
+- the runner cell (in the Colab notebook) copies `code_snapshot/` to `/content/work`, sets `PYTHONPATH=src` and `P`
+  (the shared folder) and runs each job with bash
+- outputs: `checkpoints/` (sliders, `attr_resnet18.pt`), `checkpoints/new/` (our method), `val_colab/` (validation
+  comparison), `train_portraits/` (neutral training portraits for the x̂₀ loss)
+- KDEF is **not** in the shared folder (no redistribution): jobs unzip it from Hüsnü's private Drive onto the VM only.
 
 ## Working rules
 
