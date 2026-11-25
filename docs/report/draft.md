@@ -105,6 +105,9 @@ Method A (AU + identity + LPIPS-out + face colour, no attribute term), validatio
   identity). Global changes (lighting, clothes, hair, B/W) are made at early denoising steps, which our late-t x̂₀
   terms do not see → motivates g(t) (§3.3). See `docs/findings/2026-11-25-method-A-validation.md`.
 ### 5.3 Ablations [TODO: each term off; M; g(t)]
+- Inference-time gate (slider off for the first 5 of 25 steps), vanilla angry @1.5: recognized 48% vs. 50%,
+  identity 0.60 vs. 0.38, LPIPS-out 0.13 vs. 0.43, skin ΔE 4.6 vs. 20.3, Δage +0.37 vs. +0.53 (prompt +0.30).
+  Known trick (Concept Sliders) → baseline row "vanilla + gate". `docs/findings/2026-11-25-inference-time-gate.md`.
 ### 5.4 Test-set results at matched expression strength [TODO D13]
 ### 5.5 Human study [TODO #8]
 

@@ -57,9 +57,10 @@ def _encode(pipe, text_list, negative):
 def run(
     pipe, protocol: dict, out: Path, split: str, method: str, *, emotions=("angry", "sad"), name: str | None = None, target: str | None = None,
     scales=(1.0,), k: int = 5, network=None, limit_seeds: int | None = None, batch_size: int = 4,
-    cell_filter=None, mask_fn=None,
+    cell_filter=None, mask_fn=None, slider_start: int = 0,
 ):
-    """mask_fn(ref_image_paths) -> (B,1,H,W) mask tensor or None: face-only slider at inference (D10)."""
+    """mask_fn(ref_image_paths) -> (B,1,H,W) mask tensor or None: face-only slider at inference (D10).
+    slider_start: slider is off for the first n of the denoising steps (inference-time time gate g(t), metadata k)."""
     out = Path(out)
     meta_path = out / "metadata.csv"
     existing = set()
@@ -97,7 +98,7 @@ def run(
         jobs += [dict(method="neutral_first", name=f"neutral_first{k}_{e}", emotion=e, scale="", k=k) for e in emotions]
     elif method == "slider":
         assert network is not None and name and target, "slider needs --lora, --name and --target"
-        jobs += [dict(method="slider", name=name, emotion=target, scale=float(sc), k="") for sc in scales]
+        jobs += [dict(method="slider", name=name, emotion=target, scale=float(sc), k=slider_start or "") for sc in scales]
     elif method != "reference":
         raise ValueError(method)
 
@@ -135,9 +136,11 @@ def run(
     return meta_path
 
 
-def _safe_call(pipe, seed_list, retries: int = 2, **kw):
+def _safe_call(pipe, seed_list, retries: int = 2, before=None, **kw):
     """Run the pipeline with fresh per-seed generators; reject NaN (black) images and retry the batch."""
     for _ in range(retries + 1):
+        if before is not None:
+            before()
         x = pipe(output_type="pt", generator=_generators(seed_list), **kw).images
         if not torch.isnan(x).any():
             return pipe.image_processor.numpy_to_pil(x.float().permute(0, 2, 3, 1).cpu().numpy())
@@ -166,9 +169,17 @@ def _generate_batch(pipe, protocol, job, c, batch, text, neg, gen_kw, k, network
     if job["method"] == "slider":
         if mask_fn is not None:
             network.set_mask(mask_fn(ref_paths))
-        network.set_multiplier(job["scale"])
+        start = int(job["k"] or 0)
+
+        def cb_on(p, step, t, kw):
+            if step == start - 1:  # slider off for the first `start` steps, then on (step-function g(t))
+                network.set_multiplier(job["scale"])
+            return kw
+
+        extra = dict(callback_on_step_end=cb_on) if start else {}
+        extra["before"] = lambda: network.set_multiplier(0.0 if start else job["scale"])
         try:
-            return _safe_call(pipe, batch, prompt=[text] * n, negative_prompt=[neg] * n, **gen_kw)
+            return _safe_call(pipe, batch, prompt=[text] * n, negative_prompt=[neg] * n, **extra, **gen_kw)
         finally:
             network.set_multiplier(0.0)
             network.set_mask(None)
@@ -185,6 +196,7 @@ def main():
     ap.add_argument("--lora", help="slider .safetensors")
     ap.add_argument("--name", help="method name for the slider (e.g. vanilla_angry)")
     ap.add_argument("--target", choices=["angry", "sad", "happy"], help="slider: emotion it should produce")
+    ap.add_argument("--slider-start", type=int, default=0, help="slider: keep it off for the first n steps")
     ap.add_argument("--scales", nargs="+", type=float, default=[0.5, 1.0, 1.5])
     ap.add_argument("--limit-seeds", type=int, help="only the first n seeds (smoke test)")
     ap.add_argument("--ages", nargs="+", type=int, help="only these ages")
@@ -213,7 +225,8 @@ def main():
 
     meta = run(pipe, protocol, Path(args.out), args.split, args.method, emotions=args.emotions, name=args.name, target=args.target,
                scales=args.scales, k=args.k, network=network, limit_seeds=args.limit_seeds,
-               batch_size=args.batch_size, cell_filter=cell_filter)
+               batch_size=args.batch_size, cell_filter=cell_filter,
+               slider_start=args.slider_start)
     print("metadata:", meta)
 
 
