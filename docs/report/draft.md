@@ -113,7 +113,7 @@ Method A (AU + identity + LPIPS-out + face colour, no attribute term), validatio
 ### 5.4 Test-set results at matched expression strength [TODO D13]
 Angry (180 pairs, scales fixed on validation): at 64% recognition, Δage +0.12 [0.03, 0.20] (ours + g·M) vs.
 +0.34 [0.25, 0.43] (Concept Slider + g·M); original Concept Slider @1.5: +0.44 at 54%, identity 0.35 vs. ours 0.67.
-Prompt "angry": +0.28 at 34%. See `docs/findings/2026-11-25-test-angry.md`. [TODO sad test rows]
+Prompt "angry": +0.28 at 34%. See `docs/findings/2026-11-25-test-angry.md`. Sad: ours (ungated) @2.0 60% recognized vs. KDEF slider @1.5 29%, identity 0.24 vs. 0.27, Δage −0.15 (n.s.) vs. +0.14; skin ΔE 32 vs. 28 (limitation).
 ### 5.5 Human study [TODO #8]
 
 ## 6. Limitations
