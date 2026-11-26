@@ -14,6 +14,7 @@ as "also used in training") and skin_dE (colour change of the face skin vs. the 
 skin tone). Older output folders get these columns back-filled automatically.
 Second test models (issue #2, D6): FairFace ViT age classifier (age2_*, same decade bins) and HSEmotion
 (expr2_*, AffectNet EfficientNet) — columns d_age2_bin / ci2_* / recognized2. Back-filled like the AUs.
+The sad-only HSEmotion study (Utku) is separate: python -m emoslider.evaluate_sad.
 """
 from __future__ import annotations
 
