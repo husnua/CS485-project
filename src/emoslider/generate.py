@@ -5,6 +5,9 @@ Methods
   prompt         emotion word in the prompt (baseline; 'calm' is the control word)
   neutral_first  neutral prompt for the first k steps, then the emotion prompt (baseline)
   slider         neutral prompt + slider LoRA at the given scales
+  masked_mix     training-free baseline: neutral prompt for the first k steps, then the emotion prompt, but after
+                 every step the latents outside the face mask M are reset to the neutral trajectory (blended latent
+                 diffusion style; same g(t)·M idea as ours without any training)
 
 Every run appends rows to <out>/metadata.csv (one row per image) and always makes sure the reference
 images exist, so evaluate.py can pair each image with its same-seed reference.
@@ -96,6 +99,8 @@ def run(
         jobs += [dict(method="prompt", name=f"prompt_{e}", emotion=e, scale="", k="") for e in emotions]
     elif method == "neutral_first":
         jobs += [dict(method="neutral_first", name=f"neutral_first{k}_{e}", emotion=e, scale="", k=k) for e in emotions]
+    elif method == "masked_mix":
+        jobs += [dict(method="masked_mix", name=f"masked_mix{k}_{e}", emotion=e, scale="", k=k) for e in emotions]
     elif method == "slider":
         assert network is not None and name and target, "slider needs --lora, --name and --target"
         jobs += [dict(method="slider", name=name, emotion=target, scale=float(sc), k=slider_start or "") for sc in scales]
@@ -112,7 +117,7 @@ def run(
                 else:
                     tag = f"s{job['scale']}" if job["method"] == "slider" else job["emotion"]
                     paths = [out / "images" / job["name"] / f"{c.gender}_{c.age}_{tag}_seed{s}.png" for s in batch]
-                text_emotion = job["emotion"] if job["method"] in ("prompt", "neutral_first") else "neutral"
+                text_emotion = job["emotion"] if job["method"] in ("prompt", "neutral_first", "masked_mix") else "neutral"
                 text = prompt(protocol, c.age, c.gender, text_emotion)
                 for p, s in zip(paths, batch):
                     emit(p, c, s, method=job["method"], name=job["name"], emotion=job["emotion"],
@@ -166,6 +171,27 @@ def _generate_batch(pipe, protocol, job, c, batch, text, neg, gen_kw, k, network
 
         return _safe_call(pipe, batch, prompt_embeds=pos_n, negative_prompt_embeds=neg_e,
                           callback_on_step_end=cb, callback_on_step_end_tensor_inputs=["prompt_embeds"], **gen_kw)
+    if job["method"] == "masked_mix":
+        assert mask_fn is not None, "masked_mix needs the face mask"
+        neutral_text = prompt(protocol, c.age, c.gender, "neutral")
+        traj = []
+
+        def keep(p, step, t, kw):  # neutral trajectory, latents after every step
+            traj.append(kw["latents"].clone())
+            return kw
+
+        _safe_call(pipe, batch, prompt=[neutral_text] * n, negative_prompt=[neg] * n, before=traj.clear,
+                   callback_on_step_end=keep, **gen_kw)
+        m = torch.nn.functional.interpolate(mask_fn(ref_paths).float(), size=traj[0].shape[-2:], mode="bilinear",
+                                            align_corners=False).to(traj[0].dtype)
+
+        def mix(p, step, t, kw):
+            x = kw["latents"]
+            kw["latents"] = traj[step] if step < k else m * x + (1 - m) * traj[step]
+            return kw
+
+        return _safe_call(pipe, batch, prompt=[text] * n, negative_prompt=[neg] * n, callback_on_step_end=mix,
+                          **gen_kw)
     if job["method"] == "slider":
         if mask_fn is not None:
             network.set_mask(mask_fn(ref_paths))
@@ -190,9 +216,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True, help="output folder (keep it outside git, e.g. on Drive)")
     ap.add_argument("--split", default="validation", choices=["pilot", "validation", "test"])
-    ap.add_argument("--method", default="reference", choices=["reference", "prompt", "neutral_first", "slider"])
+    ap.add_argument("--method", default="reference", choices=["reference", "prompt", "neutral_first", "slider", "masked_mix"])
     ap.add_argument("--emotions", nargs="+", default=["angry", "sad"])
-    ap.add_argument("--k", type=int, default=5, help="neutral_first: number of neutral steps")
+    ap.add_argument("--k", type=int, default=5, help="neutral_first / masked_mix: number of neutral steps")
     ap.add_argument("--lora", help="slider .safetensors")
     ap.add_argument("--name", help="method name for the slider (e.g. vanilla_angry)")
     ap.add_argument("--target", choices=["angry", "sad", "happy"], help="slider: emotion it should produce")
@@ -223,7 +249,7 @@ def main():
         network.load(args.lora)
 
     mask_fn = None
-    if args.face_mask:
+    if args.face_mask or args.method == "masked_mix":
         from PIL import Image
 
         from .metrics import FaceParser, soft_face_mask

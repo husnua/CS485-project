@@ -52,15 +52,37 @@ class HFClassifier:
 AGE_BIN_OF_PROMPT = {25: "20-29", 45: "40-49", 65: "60-69"}  # nateraw/vit-age-classifier bins
 
 
-def age_scores(clf: HFClassifier, faces, prompt_ages) -> dict:
+def age_scores(clf: HFClassifier, faces, prompt_ages, prefix="age") -> dict:
+    """Works for any classifier with the decade bins 0-2, 3-9, 10-19, …, 60-69, 70+ (ViT and FairFace share them)."""
     p = clf.probs(faces)
     idx = np.arange(len(clf.labels), dtype=float)
     tgt = np.array([clf.labels.index(AGE_BIN_OF_PROMPT[int(a)]) for a in prompt_ages])
     return {
-        "age_bin_score": p @ idx,  # expected bin index (pilot metric; +1 = one decade older)
-        "age_mode_bin": p.argmax(1),
-        "age_prob_older": np.array([pi[t + 1:].sum() for pi, t in zip(p, tgt)]),
+        f"{prefix}_bin_score": p @ idx,  # expected bin index (pilot metric; +1 = one decade older)
+        f"{prefix}_mode_bin": p.argmax(1),
+        f"{prefix}_prob_older": np.array([pi[t + 1:].sum() for pi, t in zip(p, tgt)]),
     }
+
+
+# ---------------------------------------------------------------- second expression model (HSEmotion, test-only; #2)
+class HSEmotion:
+    """HSEmotion EfficientNet-B0 trained on AffectNet (Savchenko 2022), ONNX build (`pip install hsemotion-onnx`).
+    A different architecture and training set than the ViT/FER2013 expression model, so agreement is evidence."""
+    NAMES = {"anger": "angry", "happiness": "happy", "sadness": "sad"}
+
+    def __init__(self, model_name="enet_b0_8_best_vgaf"):
+        from hsemotion_onnx.facial_emotions import HSEmotionRecognizer
+
+        self.fer = HSEmotionRecognizer(model_name=model_name)
+        n = len(self.fer.idx_to_class)
+        self.labels = [self.NAMES.get(self.fer.idx_to_class[i].lower(), self.fer.idx_to_class[i].lower())
+                       for i in range(n)]
+
+    def probs(self, faces: list[Image.Image]) -> np.ndarray:
+        if not faces:
+            return np.zeros((0, len(self.labels)))
+        _, scores = self.fer.predict_multi_emotions([np.asarray(f.convert("RGB")) for f in faces], logits=False)
+        return np.asarray(scores, dtype=float)
 
 
 def expression_scores(clf: HFClassifier, faces, prefix="expr") -> dict:

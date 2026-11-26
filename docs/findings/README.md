@@ -32,3 +32,4 @@ One file per experiment or finding: `YYYY-MM-DD-short-name.md`. Keep it short; c
 | 2026-11-25 | [TEST, sad: HSEmotion recognizes 64.4% for ours and 65.6% for KDEF](2026-11-25-sad-hsemotion.md) | Utku's evaluation branch |
 | 2026-11-25 | [Validation, sad: landmark transfer improves identity with a loss in recognition](2026-11-25-sad-expression-transfer.md) | Utku's evaluation branch |
 | 2026-11-25 | [Validation pilot, sad: two- and three-step slider delays on 12 portraits](2026-11-25-sad-short-gate.md) | Utku's evaluation branch |
+| 2026-11-26 | [TEST: second age/expression models confirm the ranking (ours +0.00 vs. +0.18 FairFace); happy does not age; masked mixing is weak](2026-11-26-second-models-happy-maskedmix.md) | Hüsnü |

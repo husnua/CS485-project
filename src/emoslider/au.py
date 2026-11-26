@@ -19,7 +19,7 @@ import torch.nn.functional as F
 from torch import nn
 
 AUS = [1, 2, 4, 5, 6, 9, 12, 15, 17, 20, 25, 26]
-EMOTION_AUS = {"angry": [4, 5, 17], "sad": [1, 4, 15]}  # proposal §III: anger AU4+5+17, sadness AU1+4+15
+EMOTION_AUS = {"angry": [4, 5, 17], "sad": [1, 4, 15], "happy": [6, 12]}  # proposal §III; happy = AU6+12 (Duchenne)
 GDRIVE_ID = "1CbnBr8OBt8Wb73sL1ENcrtrWAFWSSRv0"
 CACHE = Path.home() / ".cache" / "cs485" / "libreface_combined_resnet.pt"
 _MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)

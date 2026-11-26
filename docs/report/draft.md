@@ -74,11 +74,12 @@ outside {25, 45, 65}. Every image is compared with the same-seed neutral image.
 Age: ViT age classifier (expected 10-year bin; Δ vs. reference, 95 % bootstrap CI, sign test). Expression:
 ViT expression classifier (recognition, target probability). Identity: FaceNet (VGGFace2) cosine. Outside-face
 change: LPIPS-Alex outside the face mask. Style: black-and-white switch, hair colour ΔE, face position, skin ΔE.
-AUs: LibreFace (also in training — reported as such). [TODO: second age / expression model, human study]
+AUs: LibreFace (also in training — reported as such). Second test models: FairFace ViT (age) and HSEmotion
+(expression, AffectNet). [TODO: human study]
 
 ### 4.3 Baselines
 Emotion word in the prompt ("calm" / "happy" controls), neutral prompt for the first k = 5 steps, vanilla text
-Concept Sliders with and without kept words, image-based Concept Slider (KDEF), [TODO masked mixing].
+Concept Sliders with and without kept words, image-based Concept Slider (KDEF), training-free masked mixing (emotion prompt only inside M).
 
 ### 4.4 Training details
 1000 steps, AdamW lr 2e-4, batch 1, η = 4, rank 4, α = 1. RTX 3070 Laptop (vanilla text slider 68 min, 2.2 GB;
@@ -146,6 +147,18 @@ from 0.246 to 0.415. Across all 180 outputs, skin colour change fell from 32.4 t
 ViT sadness recognition fell from 60.0% to 43.3% and HSEmotion recognition from 64.4% to
 50.6%. The transfer returned the neutral reference on 20 pairs with missing landmarks.
 [Expression transfer experiment](../findings/2026-11-25-sad-expression-transfer.md).
+
+**Second test models (#2).** FairFace age / HSEmotion expression, neither used in training. Angry: ours g·M @2
+Δage +0.00 [−0.06, 0.06] vs. +0.18 [0.12, 0.24] for Concept Slider + g·M and +0.18 for the Concept Slider; anger
+recognized 76% vs. 79% / 78% (HSEmotion). Same ranking as with the ViT models. Sad: ours −0.26 (FairFace), KDEF
+slider −0.05; HSEmotion recognizes KDEF sad more often (66%) than the ViT (29%), so the sad strength gap depends on
+the classifier. `docs/findings/2026-11-26-second-models-happy-maskedmix.md`.
+
+**Masked mixing (training-free baseline).** Emotion prompt only inside the face mask (k = 0 or 5 neutral steps):
+identity 0.74–0.93 but anger only 37–38% recognized and Δage +0.17/+0.18 (ViT), sad ≤ 8%.
+
+**Happy sanity check.** Happy does not age faces with the prompt, the Concept Slider or ours (all |Δage| ≤ 0.11);
+ours g·M @2: 70% recognized (Concept Slider 93%), identity 0.80 vs. 0.34, skin ΔE 2.5 vs. 22.5 — no tuning for happy.
 
 ### 5.5 Human study [TODO #8]
 

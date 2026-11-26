@@ -12,8 +12,9 @@ Reads <out>/metadata.csv (written by generate.py) and writes
 Also: LibreFace AU intensities (au1 … au26; NOTE: LibreFace is also inside our training loss, so AUs are reported
 as "also used in training") and skin_dE (colour change of the face skin vs. the reference — the vanilla sliders change
 skin tone). Older output folders get these columns back-filled automatically.
-The independent HSEmotion test for sadness is available via python -m emoslider.evaluate_sad.
-Second age model (MiVOLO) is still pending.
+Second test models (issue #2, D6): FairFace ViT age classifier (age2_*, same decade bins) and HSEmotion
+(expr2_*, AffectNet EfficientNet) — columns d_age2_bin / ci2_* / recognized2. Back-filled like the AUs.
+The sad-only HSEmotion study (Utku) is separate: python -m emoslider.evaluate_sad.
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ from . import metrics as M
 
 AGE_MODEL = "nateraw/vit-age-classifier"
 EXPR_MODEL = "trpakov/vit-face-expression"
+AGE2_MODEL = "dima806/fairface_age_image_detection"
 BW_SATURATION = 0.06
 
 
@@ -107,7 +109,7 @@ def score_group(sc: Scorers, out: Path, ref_row: pd.Series, rows: pd.DataFrame) 
 
 
 def score_all(out: Path) -> pd.DataFrame:
-    meta = pd.read_csv(out / "metadata.csv")
+    meta = pd.read_csv(out / "metadata.csv").drop_duplicates("path", keep="last")  # a re-run job can append twice
     cache_path = out / "per_image.csv"
     cache = pd.read_csv(cache_path) if cache_path.exists() else pd.DataFrame(columns=["path"])
     done = set(cache["path"])
@@ -126,6 +128,7 @@ def score_all(out: Path) -> pd.DataFrame:
         cache = pd.concat([cache, pd.DataFrame(new)], ignore_index=True).drop_duplicates("path", keep="last")
         cache.to_csv(cache_path, index=False)
     cache = backfill(out, meta, cache, cache_path)
+    cache = backfill_second(out, meta, cache, cache_path)
     return meta.merge(cache, on="path", how="left")
 
 
@@ -155,6 +158,39 @@ def backfill(out: Path, meta: pd.DataFrame, cache: pd.DataFrame, cache_path: Pat
     return cache
 
 
+def backfill_second(out: Path, meta: pd.DataFrame, cache: pd.DataFrame, cache_path: Path) -> pd.DataFrame:
+    """Second age model (FairFace) and second expression model (HSEmotion) on the same Haar crops."""
+    col = cache.get("age2_bin_score", pd.Series(np.nan, index=cache.index))
+    need = cache["path"][col.isna() & cache["face_detected"].fillna(False).astype(bool)]
+    if not len(need):
+        return cache
+    age2, expr2 = M.HFClassifier(AGE2_MODEL), M.HSEmotion()
+    age_of = meta.set_index("path")["age"]
+    cache = cache.set_index("path")
+    paths = list(need)
+    for i in tqdm(range(0, len(paths), 64), desc="second models"):
+        chunk, crops = [], []
+        for p in paths[i:i + 64]:
+            im = Image.open(out / p).convert("RGB")
+            b = M.face_box(im)
+            if b is not None:
+                chunk.append(p)
+                crops.append(im.crop(b))
+        if not crops:
+            continue
+        a = M.age_scores(age2, crops, [int(age_of[p]) for p in chunk], prefix="age2")
+        pr = expr2.probs(crops)
+        for j, p in enumerate(chunk):
+            for k, v in a.items():
+                cache.loc[p, k] = float(v[j])
+            for n, lab in enumerate(expr2.labels):
+                cache.loc[p, f"expr2_{lab}"] = float(pr[j, n])
+            cache.loc[p, "expr2_top1"] = expr2.labels[int(pr[j].argmax())]
+    cache = cache.reset_index()
+    cache.to_csv(cache_path, index=False)
+    return cache
+
+
 _rng = np.random.default_rng(260)
 
 
@@ -178,12 +214,15 @@ def pair(df: pd.DataFrame) -> pd.DataFrame:
     p["mode_younger"] = p["age_mode_bin"] < r["age_mode_bin"]
     p["target_prob"] = [row.get(f"expr_{e}", np.nan) for e, (_, row) in zip(p["emotion"], p.iterrows())]
     p["recognized"] = p["expr_top1"] == p["emotion"]
+    if "age2_bin_score" in p:
+        p["d_age2_bin"] = p["age2_bin_score"] - r["age2_bin_score"]
+        p["recognized2"] = p["expr2_top1"] == p["emotion"]
     p["bw_switch"] = (r["saturation"] >= BW_SATURATION) & (p["saturation"] < BW_SATURATION)
     for a in AU_COLS:
         if f"au{a}" in p:
             p[f"d_au{a}"] = p[f"au{a}"] - r[f"au{a}"]
     valid = p["face_detected"].fillna(False).astype(bool) & r["face_detected"].fillna(False).astype(bool).values
-    p.loc[~valid, ["d_age_bin", "d_prob_older", "target_prob"]] = np.nan
+    p.loc[~valid, [c for c in ["d_age_bin", "d_prob_older", "target_prob", "d_age2_bin"] if c in p]] = np.nan
     return p
 
 
@@ -191,6 +230,11 @@ def summarize(p: pd.DataFrame, keys) -> pd.DataFrame:
     rows = []
     for k, g in p.groupby(keys, dropna=False, sort=True):
         lo, hi = boot_ci(g["d_age_bin"])
+        second = {}
+        if "d_age2_bin" in g:
+            lo2, hi2 = boot_ci(g["d_age2_bin"])
+            second = dict(d_age2_bin=g["d_age2_bin"].mean(), ci2_lo=lo2, ci2_hi=hi2,
+                          recognized2=g["recognized2"].mean())
         older, younger = int(g["mode_older"].sum()), int(g["mode_younger"].sum())
         rows.append({
             **dict(zip(keys, k if isinstance(k, tuple) else (k,))),
@@ -204,7 +248,8 @@ def summarize(p: pd.DataFrame, keys) -> pd.DataFrame:
             "bw_switch": g["bw_switch"].mean(), "hair_dE": g["hair_dE"].mean(),
             "face_center_shift": g["face_center_shift"].mean(),
             "skin_dE": g["skin_dE"].mean() if "skin_dE" in g else np.nan,
-            **{f"d_au{a}": g[f"d_au{a}"].mean() for a in (1, 4, 5, 15, 17) if f"d_au{a}" in g},
+            **{f"d_au{a}": g[f"d_au{a}"].mean() for a in (1, 4, 5, 6, 12, 15, 17) if f"d_au{a}" in g},
+            **second,
         })
     return pd.DataFrame(rows)
 
