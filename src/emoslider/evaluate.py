@@ -108,7 +108,7 @@ def score_group(sc: Scorers, out: Path, ref_row: pd.Series, rows: pd.DataFrame) 
 
 
 def score_all(out: Path) -> pd.DataFrame:
-    meta = pd.read_csv(out / "metadata.csv")
+    meta = pd.read_csv(out / "metadata.csv").drop_duplicates("path", keep="last")  # a re-run job can append twice
     cache_path = out / "per_image.csv"
     cache = pd.read_csv(cache_path) if cache_path.exists() else pd.DataFrame(columns=["path"])
     done = set(cache["path"])
