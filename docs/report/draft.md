@@ -116,6 +116,8 @@ LPIPS-out 0.065, face colour 3.5 (docs/findings/2026-11-25-loss-terms-and-kdef.m
 | text sad slider @1.5 | −0.22 | 8 % | 0.36 | 0.50 | 19 % | 17.6 |
 | KDEF image sad slider @1.5 / 2.0 | +0.15 / −0.96 | 41 / 54 % | 0.29 / 0.08 | 0.49 / 0.64 | 3 / 0 % | 28.5 / 50.4 |
 
+On the 120-portrait validation split, the CREMA-D sad slider reached a maximum mean ViT sadness probability of 0.043 across four scales (target 0.60). At scale 2, ViT labeled 4/120 portraits sad and HSEmotion labeled 9/120 sad, with agreement on 3/120. Its identity cosine was 0.791 versus 0.735 for the sad prompt. The low expression strength limits interpretation of this preservation difference. [Validation results and paired examples](../findings/2026-11-26-crema-sad-validation.md)
+
 ### 5.2 Our method (validation, used for design decisions)
 Method A (AU + identity + LPIPS-out + face colour, no attribute term), validation seeds, 120 pairs:
 - **Sad:** 63% recognized at scale 2.0 with Δage +0.00 [−0.23, 0.23] and identity 0.24, vs. the KDEF image slider
