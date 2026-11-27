@@ -14,8 +14,12 @@ slider never produces sad faces, and an image-based sad slider trained on six KD
 imports the skin tone and look of the dataset. We propose an expression-only slider: (1) a new training loss that
 decodes the model's clean-image estimate x̂₀ with and without the slider and asks the emotion's action units to
 appear (LibreFace) while identity (ArcFace), age/gender/hair attributes (CelebA classifier), everything outside the
-face (LPIPS) and the face colour stay unchanged, and (2) a face-only slider architecture gated by a face mask and a
-learned per-timestep weight. [TODO: headline result — validation so far: at matched anger recognition (53% vs. 57%) the full method with the time gate shifts the age bin by +0.21 vs. +0.46 for the gated Concept Slider, identity 0.61 vs. 0.60; confirm on test seeds].
+face (LPIPS) and the face colour stay unchanged, and (2) a face-only slider `g(t)·M` that is off for the first
+denoising steps (time gate) and acts only inside a face mask. On 180 held-out test pairs, at the same anger
+recognition (64%) our slider shifts the predicted age bin by +0.12 [0.03, 0.20] vs. +0.34 [0.25, 0.43] for a
+Concept Slider with the same gate and mask, and by +0.00 vs. +0.18 under a second age model (FairFace) never used
+in training; a leave-one-out ablation shows the gate and the attribute term matter most. Sadness remains hard: our
+slider makes it recognizable (60% vs. 29% for the KDEF image slider) but changes skin colour.
 
 ## 1. Introduction
 - Problem: emotion words change more than the expression (pilot, Table I; Wei et al. 2026 report this bias in
@@ -26,9 +30,9 @@ learned per-timestep weight. [TODO: headline result — validation so far: at ma
   1. A measurement protocol (frozen seeds, same-seed references, age / expression / identity / outside-face /
      style / skin-tone metrics with held-out test models).
   2. A new loss on decoded x̂₀ with an action-unit term and four preservation terms.
-  3. A face-only slider architecture `g(t)·M`. [TODO if Stage 5 lands]
-  4. Evidence that text sliders cannot express sadness and image sliders carry dataset bias, and that our loss
-     fixes the latter. [TODO confirm]
+  3. A face-only slider architecture `g(t)·M` (time gate + face mask), used both in training and at inference.
+  4. Evidence that text sliders cannot express sadness and image sliders carry dataset bias; our loss makes sadness
+     recognizable without aging, but does not remove the skin-colour shift (Section 5.4, Limitations).
 
 ## 2. Related work (literature review — required by the guideline)
 - **Diffusion models & SD1.5**: Ho et al. 2020 (DDPM, x̂₀ formula); Rombach et al. 2022 (latent diffusion).
@@ -60,7 +64,21 @@ IR101, s = ResNet-18 on CelebA (Young, Male, Gray_Hair, Receding_Hairline, No_Be
 mask, c̄_face = mean face colour (added after observing skin-tone shifts, not in the proposal). λ are set so that
 every term's gradient on the LoRA has the same norm as L_CS's (Section 4.4).
 
-### 3.3 Face-only slider `g(t)·M` [TODO Stage 5]
+### 3.3 Face-only slider `g(t)·M`
+Global changes (lighting, clothes, hair, black-and-white) are decided in the first denoising steps, which the late-t
+x̂₀ terms never see. We therefore apply the slider as `s·g(t)·M ⊙ ΔLoRA`:
+- **Time gate g(t):** a fixed step gate — the slider is off for the first 5 of 25 inference steps (t > 800) and on
+  afterwards. The same gate is used in training (slider off for the first 20% of the partial-denoising steps of
+  L_CS), which makes the trained slider stronger at a given scale. A learned per-timestep weight was planned but
+  not implemented; the fixed gate is what we report.
+- **Face mask M:** a SegFormer face parser (CelebAMask-HQ) on the same-seed neutral reference gives the face parts
+  without hair; the mask is dilated (8 px) and blurred (15 px). M is resized to each attention resolution of the
+  UNet and multiplies the LoRA update token by token, so the slider has (almost) no effect outside the face (two-pass
+  generation: the neutral reference is generated first to compute M).
+- In validation, the gate alone gives most of the gain (identity 0.38 → 0.60, outside change 0.43 → 0.13); the mask
+  alone is weak because pose and framing are still changing early, but with the gate it removes the remaining
+  outside change (`docs/findings/2026-11-25-face-mask-and-gate.md`).
+Masked mixing (training-free baseline, Section 4.3) uses the same M with the emotion prompt instead of a slider.
 
 ## 4. Experimental setup
 
@@ -98,7 +116,7 @@ LPIPS-out 0.065, face colour 3.5 (docs/findings/2026-11-25-loss-terms-and-kdef.m
 | text sad slider @1.5 | −0.22 | 8 % | 0.36 | 0.50 | 19 % | 17.6 |
 | KDEF image sad slider @1.5 / 2.0 | +0.15 / −0.96 | 41 / 54 % | 0.29 / 0.08 | 0.49 / 0.64 | 3 / 0 % | 28.5 / 50.4 |
 
-### 5.2 Our method [TODO: val_colab results of new_*_A, new_*_A_au3, new_* (full)]
+### 5.2 Our method (validation, used for design decisions)
 Method A (AU + identity + LPIPS-out + face colour, no attribute term), validation seeds, 120 pairs:
 - **Sad:** 63% recognized at scale 2.0 with Δage +0.00 [−0.23, 0.23] and identity 0.24, vs. the KDEF image slider
   41% at 1.5 (same identity 0.24) and 50% at 2.0 (broken images, identity 0.05). The text sad slider alone: ≤ 8%.
@@ -132,7 +150,7 @@ Validation (earlier):
 - Inference-time gate (slider off for the first 5 of 25 steps), vanilla angry @1.5: recognized 48% vs. 50%,
   identity 0.60 vs. 0.38, LPIPS-out 0.13 vs. 0.43, skin ΔE 4.6 vs. 20.3, Δage +0.37 vs. +0.53 (prompt +0.30).
   Known trick (Concept Sliders) → baseline row "vanilla + gate". `docs/findings/2026-11-25-inference-time-gate.md`.
-### 5.4 Test-set results at matched expression strength [TODO D13]
+### 5.4 Test-set results at matched expression strength (D13)
 Angry (180 pairs, scales fixed on validation): at 64% recognition, Δage +0.12 [0.03, 0.20] (ours + g·M) vs.
 +0.34 [0.25, 0.43] (Concept Slider + g·M); original Concept Slider @1.5: +0.44 at 54%, identity 0.35 vs. ours 0.67.
 Prompt "angry": +0.28 at 34%. See `docs/findings/2026-11-25-test-angry.md`. Sad: ours (ungated) @2.0 60% recognized vs. KDEF slider @1.5 29%, identity 0.24 vs. 0.27, Δage −0.15 (n.s.) vs. +0.14; skin ΔE 32 vs. 28 (limitation).
@@ -166,9 +184,19 @@ ours g·M @2: 70% recognized (Concept Slider 93%), identity 0.80 vs. 0.34, skin 
 - Classifiers as judges: the age classifier is unreliable on extreme expressions; AU model is also in training.
 - Haar-box crops instead of landmark alignment for ArcFace / LibreFace.
 - KDEF actors are 20–30-year-old Swedes; the image slider learns their look (Section 5.1).
-- [TODO]
+- Sadness: our slider is recognizable but shifts skin colour (ΔE 32) and changes the area outside the face as much
+  as the KDEF slider; the gate that fixes this for anger removes the sad expression.
+- Aging is reduced, not removed: under the ViT age model the remaining shift is still significant (+0.12).
+- One training seed per slider; the ablation rows are single runs. The happy slider uses the anger settings without
+  tuning. g(t) is a fixed step gate, not learned.
 
-## 7. Conclusion [TODO]
+## 7. Conclusion (draft)
+Emotion sliders for SD1.5 age faces because nothing in their objective looks at age. Supervising the decoded
+clean-image estimate with an action-unit term and identity / attribute / outside-face / colour preservation terms,
+and restricting the slider to late steps and the face, keeps anger as recognizable as a gated Concept Slider while
+reducing the age shift by about two thirds (ViT) or to zero (FairFace), with similar identity. The same recipe
+transfers to happiness without tuning. Sadness is the open case: text sliders cannot produce it, and both image
+sliders and ours trade it against skin colour and identity. [TODO: human study result]
 
 ## Data and code
 Code: this repository (PyTorch). Data: SD1.5 generated portraits (our protocol, `configs/test_protocol.yaml`);
