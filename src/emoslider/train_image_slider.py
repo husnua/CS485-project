@@ -35,6 +35,10 @@ DEFAULTS = dict(
     name="image_slider", target_emotion="sad", prompt="a photo of a person, facial expression",
     rank=4, alpha=1.0, train_method="noxattn", lr=2e-4, steps=1000, scale_min=1.0, scale_max=1.0,
     t_min=0, t_max=999, save_every=250, seed=0, dtype="bfloat16", gradient_checkpointing=True, resolution=512,
+    kdef_auto=0,      # >0: ignore kdef_ids, take the n KDEF people with the clearest target expression (LibreFace, n/2 per sex)
+    pairs_json=None,  # pairs written by `sad_search pairs` (SD1.5's own images, already aligned)
+    crop=True,        # False: images are already aligned portraits, only resize
+    loss_mask=False,  # True: noise-prediction loss only inside the face (union of both face masks), not hair/clothes/background
     face_pad=1.0,  # crop = face box enlarged by this fraction on each side (head-and-shoulders like our portraits)
 )
 
@@ -84,9 +88,18 @@ def train(cfg: dict, out_dir: Path, log_every: int = 25):
     from .protocol import load_protocol
 
     cfg = {**DEFAULTS, **cfg}
-    if "kdef_ids" in cfg:
-        import os
+    import os
 
+    if cfg["pairs_json"]:
+        pj = Path(os.path.expandvars(cfg["pairs_json"]))
+        cfg["pairs"] = [{k: str(pj.parent / p[k]) for k in ("neutral", "emotion")}
+                        for p in json.loads(pj.read_text(encoding="utf-8"))]
+    elif cfg["kdef_auto"]:
+        from .sad_search import clearest_kdef
+
+        cfg["kdef_ids"] = clearest_kdef(os.path.expandvars(cfg["kdef_root"]), cfg["target_emotion"], cfg["kdef_auto"])
+        print("KDEF ids:", cfg["kdef_ids"])
+    if cfg.get("kdef_ids") and not cfg["pairs_json"]:
         cfg["pairs"] = kdef_pairs(os.path.expandvars(cfg["kdef_root"]), cfg["kdef_ids"], cfg["target_emotion"])
     missing = [p[k] for p in cfg["pairs"] for k in ("neutral", "emotion") if not Path(p[k]).exists()]
     if missing:
@@ -111,8 +124,9 @@ def train(cfg: dict, out_dir: Path, log_every: int = 25):
         crops_dir.mkdir(parents=True, exist_ok=True)
     neg_imgs, pos_imgs = [], []
     for i, p in enumerate(cfg["pairs"]):
-        n = square_face_crop(Image.open(p["neutral"]), cfg["face_pad"], cfg["resolution"])
-        s = square_face_crop(Image.open(p["emotion"]), cfg["face_pad"], cfg["resolution"])
+        n, s = (square_face_crop(Image.open(p[k]), cfg["face_pad"], cfg["resolution"]) if cfg["crop"] else
+                Image.open(p[k]).convert("RGB").resize((cfg["resolution"],) * 2, Image.BICUBIC)
+                for k in ("neutral", "emotion"))
         if crops_dir:
             n.save(crops_dir / f"{cfg['name']}_{i}_neutral.png")
             s.save(crops_dir / f"{cfg['name']}_{i}_emotion.png")
@@ -120,6 +134,13 @@ def train(cfg: dict, out_dir: Path, log_every: int = 25):
         pos_imgs.append(s)
     lat_neg = encode_images(vae, neg_imgs, device, dtype)
     lat_pos = encode_images(vae, pos_imgs, device, dtype)
+    weight = None
+    if cfg["loss_mask"]:
+        parser = M.FaceParser()
+        m = torch.maximum(M.soft_face_mask(parser, neg_imgs), M.soft_face_mask(parser, pos_imgs))
+        weight = F.interpolate(m, size=lat_pos.shape[-2:], mode="area").to(device)
+        assert (weight.sum((1, 2, 3)) > 0).all(), "a training pair has no face mask"
+        del parser
     del vae
     torch.cuda.empty_cache()
 
@@ -149,12 +170,18 @@ def train(cfg: dict, out_dir: Path, log_every: int = 25):
         def noisy(z):
             return (a.sqrt() * z.float() + (1 - a).sqrt() * noise).to(dtype)
 
+        def mse(pred):
+            if weight is None:
+                return F.mse_loss(pred, noise)
+            w = weight[i:i + 1]
+            return ((pred - noise) ** 2 * w).sum() / (w.sum() * pred.shape[1])
+
         opt.zero_grad(set_to_none=True)
         net.set_multiplier(scale)
-        loss_pos = F.mse_loss(unet(noisy(lat_pos[i:i + 1]), t, encoder_hidden_states=cond).sample.float(), noise)
+        loss_pos = mse(unet(noisy(lat_pos[i:i + 1]), t, encoder_hidden_states=cond).sample.float())
         (loss_pos / 2).backward()
         net.set_multiplier(-scale)
-        loss_neg = F.mse_loss(unet(noisy(lat_neg[i:i + 1]), t, encoder_hidden_states=cond).sample.float(), noise)
+        loss_neg = mse(unet(noisy(lat_neg[i:i + 1]), t, encoder_hidden_states=cond).sample.float())
         (loss_neg / 2).backward()
         extra = {}
         if xhat is not None:  # alternate the slider direction for the x̂ terms (AU term only acts on s > 0)

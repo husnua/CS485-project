@@ -1,0 +1,98 @@
+# Sad search (validation seeds only). Used by `python -m emoslider.sad_search`; see that file for the stages.
+# Phrases go into the protocol prompt's "{emotion} facial expression" slot.
+phrases:
+  sad: "sad"
+  crying: "sad crying"
+  tearful: "tearful, crying, grief-stricken"
+  heartbroken: "grieving, heartbroken"
+  sobbing: "devastated, sobbing"
+  depressed: "depressed, hopeless"
+  sorrow: "deep sorrow, mournful"
+  frown: "sad frowning, corners of the mouth turned down"
+  pout: "upset, pouting"
+  distressed: "distressed, inner eyebrows raised, downturned mouth"
+  miserable: "miserable"
+  weeping: "weeping, sorrowful"
+
+# Selection (search seeds 2000-2009): highest mean recognition of the two expression models among rows that satisfy all limits.
+limits:
+  identity_cos_min: 0.50
+  abs_d_age_max: 0.30        # |Δ age bin|, both age models
+  skin_dE_max: 12
+  no_face_max: 0.10
+
+# New sliders. All use the full loss. {phrase1}/{phrase2} = best wordings of the screen stage.
+# start = first denoising step (of 25) with the slider on, in training and at inference.
+base:
+  target_emotion: sad
+  rank: 4
+  alpha: 1.0
+  train_method: noxattn
+  lr: 2.0e-4
+  steps: 1000
+  save_every: 500
+  seed: 0
+  xhat:
+    cache: "${CS485_PORTRAITS}"
+    t_min: 100
+    t_max: 400
+    batch_size: 1
+    every: 1
+    terms:
+      au: {lambda: 3.0e-4, tau: 1.5}
+      identity: 6.0e-3
+      attributes: {lambda: 2.3e-2, ckpt: "${CS485_ATTR_CKPT}"}
+      lpips_outside: 6.5e-2
+      face_color: 3.5
+kinds:
+  text:
+    target: neutral
+    negative: neutral
+    prompt_mode: templated
+    eta: 4.0
+    max_denoising_steps: 50
+    denoise_cfg: 3.0
+    bidirectional: true
+  kdef:
+    kdef_root: "${CS485_KDEF}"
+    kdef_auto: 24
+    loss_mask: true
+    prompt: "a photo of a person, facial expression"
+  synth:                       # SD1.5's own neutral/sad pairs (stage `pairs`): no foreign photo look to copy
+    pairs_json: "${SAD_SEARCH}/pairs/pairs.json"
+    crop: false
+    loss_mask: true
+    prompt: "a photo of a person, facial expression"
+sliders:
+  text_p1:      {kind: text, positive: "{phrase1}", start: 5}
+  text_p2:      {kind: text, positive: "{phrase2}", start: 5}
+  text_p1_s3:   {kind: text, positive: "{phrase1}", start: 3, au: 9.0e-4, aus: [1, 15], xhat_t_max: 600}
+  kdef24_s3:    {kind: kdef, start: 3}
+  kdef24_s3_au: {kind: kdef, start: 3, au: 9.0e-4, aus: [1, 15], xhat_t_max: 600}
+  kdef24_s3_sc: {kind: kdef, start: 3, scale_min: 0.5, scale_max: 2.0}
+  synth_s3:     {kind: synth, start: 3}
+  synth_s3_au:  {kind: synth, start: 3, au: 9.0e-4, aus: [1, 15], xhat_t_max: 600}
+  synth_s3_sc:  {kind: synth, start: 3, scale_min: 0.5, scale_max: 2.0}
+  # Round 2. text_p1 @2 works, but it is often read as angry (brow lowerer) and closes the eyes.
+  # anti: away from "angry" instead of away from "neutral"; open: wording with open eyes; no4: AU loss without the brow lowerer.
+  t2_anti:      {kind: text, positive: "{phrase1}", negative: "angry, frowning", start: 5, scales: [1.5, 2.0, 2.5]}
+  t2_open:      {kind: text, positive: "{phrase1}, teary open eyes looking at the camera", start: 5, scales: [1.5, 2.0, 2.5]}
+  t2_open_anti: {kind: text, positive: "{phrase1}, teary open eyes looking at the camera", negative: "angry, frowning, eyes closed", start: 5, scales: [1.5, 2.0, 2.5]}
+  t2_no4:       {kind: text, positive: "{phrase1}", start: 5, aus: [1, 15], scales: [1.5, 2.0, 2.5]}
+  t2_anti_no4:  {kind: text, positive: "{phrase1}", negative: "angry, frowning", start: 5, aus: [1, 15], scales: [1.5, 2.0, 2.5]}
+new_slider_eval: {scales: [1.0, 1.5, 2.0], mask: true}
+
+# Existing sliders with inference settings we have not tried (no training). lora is relative to checkpoints/.
+inference:
+  - {name: old_A_s0,      lora: new/new_sad_A.safetensors,     start: 0, mask: false, scales: [2.0]}   # current sad result
+  - {name: old_A_s3M,     lora: new/new_sad_A.safetensors,     start: 3, mask: true,  scales: [2.0, 2.25]}
+  - {name: old_au3_s2M,   lora: new/new_sad_A_au3.safetensors, start: 2, mask: true,  scales: [1.5, 2.0]}
+  - {name: old_au3_s3M,   lora: new/new_sad_A_au3.safetensors, start: 3, mask: true,  scales: [1.5, 2.0]}
+  - {name: old_au3_s5M,   lora: new/new_sad_A_au3.safetensors, start: 5, mask: true,  scales: [2.0, 2.25]}
+  - {name: old_kdef_s3M,  lora: image_sad.safetensors,         start: 3, mask: true,  scales: [1.5, 2.0]}
+# Round 2, no training: the text sliders stronger or with an earlier gate (lora relative to the search folder).
+inference2:
+  - {name: text_p1,    search_lora: text_p1.safetensors, start: 5, mask: true, scales: [2.25, 2.5]}
+  - {name: text_p2,    search_lora: text_p2.safetensors, start: 5, mask: true, scales: [2.25, 2.5]}
+  - {name: text_p1_i4, search_lora: text_p1.safetensors, start: 4, mask: true, scales: [1.75, 2.0]}
+  - {name: text_p1_i3, search_lora: text_p1.safetensors, start: 3, mask: true, scales: [1.75, 2.0]}
