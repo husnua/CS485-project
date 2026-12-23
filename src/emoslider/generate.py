@@ -61,9 +61,12 @@ def run(
     pipe, protocol: dict, out: Path, split: str, method: str, *, emotions=("angry", "sad"), name: str | None = None, target: str | None = None,
     scales=(1.0,), k: int = 5, network=None, limit_seeds: int | None = None, batch_size: int = 4,
     cell_filter=None, mask_fn=None, slider_start: int = 0,
+    phrases: dict[str, str] | None = None,
 ):
     """mask_fn(ref_image_paths) -> (B,1,H,W) mask tensor or None: face-only slider at inference (D10).
-    slider_start: slider is off for the first n of the denoising steps (inference-time time gate g(t), metadata k)."""
+    slider_start: slider is off for the first n of the denoising steps (inference-time time gate g(t), metadata k).
+    phrases: {slug: text} for method prompt / neutral_first: text goes into the {emotion} slot, `target` is the emotion
+    it is scored as (used to find a wording SD1.5 can actually draw, e.g. for sad)."""
     out = Path(out)
     meta_path = out / "metadata.csv"
     existing = set()
@@ -107,6 +110,12 @@ def run(
     elif method != "reference":
         raise ValueError(method)
 
+    if phrases:
+        assert method in ("prompt", "neutral_first") and target, "phrases need method prompt/neutral_first and a target"
+        prefix = "prompt" if method == "prompt" else f"neutral_first{k}"
+        jobs = jobs[:1] + [dict(method=method, name=f"{prefix}_{slug}", emotion=target, text=text, scale="",
+                                k=k if method == "neutral_first" else "") for slug, text in phrases.items()]
+
     todo_cells = [c for c in cells(protocol) if cell_filter is None or cell_filter(c)]
     for job in jobs:
         for c in tqdm(todo_cells, desc=job["name"]):
@@ -117,7 +126,7 @@ def run(
                 else:
                     tag = f"s{job['scale']}" if job["method"] == "slider" else job["emotion"]
                     paths = [out / "images" / job["name"] / f"{c.gender}_{c.age}_{tag}_seed{s}.png" for s in batch]
-                text_emotion = job["emotion"] if job["method"] in ("prompt", "neutral_first", "masked_mix") else "neutral"
+                text_emotion = job.get("text") or job["emotion"] if job["method"] in ("prompt", "neutral_first", "masked_mix") else "neutral"
                 text = prompt(protocol, c.age, c.gender, text_emotion)
                 for p, s in zip(paths, batch):
                     emit(p, c, s, method=job["method"], name=job["name"], emotion=job["emotion"],
