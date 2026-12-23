@@ -34,4 +34,4 @@ One file per experiment or finding: `YYYY-MM-DD-short-name.md`. Keep it short; c
 | 2026-11-25 | [Validation pilot, sad: two- and three-step slider delays on 12 portraits](2026-11-25-sad-short-gate.md) | Utku's evaluation branch |
 | 2026-11-26 | [TEST: second age/expression models confirm the ranking (ours +0.00 vs. +0.18 FairFace); happy does not age; masked mixing is weak](2026-11-26-second-models-happy-maskedmix.md) | Hüsnü |
 | 2026-11-26 | [CREMA-D sad validation: weak sadness across four scales, identity decreases as scale rises](2026-11-26-crema-sad-validation.md) | Anıl |
-| 2026-12-23 | [TEST, sad: "weeping, sorrowful" text slider + g·M: 55% recognized at identity 0.64 (old slider 62% at 0.24, prompt 10%); new sad method](2026-12-23-sad-search.md) | Hüsnü |
+| 2026-12-23 | [TEST, sad: "weeping, sorrowful" text slider + g·M: 55% recognized at identity 0.64 (old slider 62% at 0.24, prompt 10%); our loss cuts Δage from +0.49 to +0.16 at the same sadness](2026-12-23-sad-search.md) | Hüsnü |
