@@ -1,0 +1,17 @@
+[
+ {
+  "name": "text_p1",
+  "scale": 2.25,
+  "ok": true
+ },
+ {
+  "name": "text_p1_i4",
+  "scale": 1.75,
+  "ok": true
+ },
+ {
+  "name": "text_p2",
+  "scale": 2.25,
+  "ok": true
+ }
+]
