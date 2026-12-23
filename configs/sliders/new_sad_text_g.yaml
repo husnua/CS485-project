@@ -1,0 +1,33 @@
+# new_sad_text_g: our final sad slider. Same method as new_angry_g (text slider + loss on decoded x̂₀ + time gate), with a wording
+# that SD1.5 can draw: "weeping, sorrowful" instead of "sad". This is `text_p1` of docs/findings/2026-12-23-sad-search.md.
+# Use: generate --method slider --target sad --scales 2.25 --slider-start 5 --face-mask
+name: new_sad_text_g
+target_emotion: sad
+target: neutral
+positive: "weeping, sorrowful"
+negative: neutral
+prompt_mode: templated
+eta: 4.0
+rank: 4
+alpha: 1.0
+train_method: noxattn
+lr: 2.0e-4
+steps: 1000
+max_denoising_steps: 50
+denoise_cfg: 3.0
+bidirectional: true
+save_every: 500
+seed: 0
+slider_start_frac: 0.2
+xhat:
+  cache: "${CS485_PORTRAITS}"
+  t_min: 100
+  t_max: 400
+  batch_size: 1
+  every: 1
+  terms:
+    au: {lambda: 3.0e-4, tau: 1.5}
+    identity: 6.0e-3
+    attributes: {lambda: 2.3e-2, ckpt: "${CS485_ATTR_CKPT}"}
+    lpips_outside: 6.5e-2
+    face_color: 3.5
