@@ -1,0 +1,8 @@
+{
+ "name": "c_plain",
+ "matched_scale": 1.5,
+ "test_scales": [
+  1.5,
+  2.25
+ ]
+}

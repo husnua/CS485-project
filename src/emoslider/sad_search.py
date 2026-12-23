@@ -17,9 +17,10 @@ removes the expression. One stage or family per cause (settings: configs/sad_sea
 
   final      one winner by a fixed rule (highest `sad` within the limits on all 20 validation seeds) → its test images
              in --test-out, → final.json
+  control    the winner's wording, gate and mask with a plain Concept Slider (no loss of ours) → control_val.md, control_test.md
 
-Every stage can be re-run after a disconnect: finished images, sliders and pairs are skipped. Only `final` touches the
-test seeds, once, for the one winner; nothing is chosen on them.
+Every stage can be re-run after a disconnect: finished images, sliders and pairs are skipped. Only `final` and `control`
+touch the test seeds, once each; nothing is chosen on them.
 """
 from __future__ import annotations
 
@@ -281,8 +282,8 @@ def pairs(a, cfg):
     w.save(root / "pairs_preview.jpg", quality=90)
 
 
-def slider_config(name, cfg, phrases):
-    v = cfg["sliders"][name]
+def slider_config(name, cfg, phrases, v=None):
+    v = v or cfg["sliders"][name]
     c = copy.deepcopy({**cfg["base"], **cfg["kinds"][v["kind"]], "name": name})
     if v["kind"] == "text":
         c["positive"] = v["positive"].format(phrase1=phrases[0], phrase2=phrases[1])
@@ -291,6 +292,9 @@ def slider_config(name, cfg, phrases):
     else:
         c["t_min"], c["t_max"] = 0, round(1000 * (1 - v["start"] / 25))
         c.update({k: v[k] for k in ("scale_min", "scale_max") if k in v})
+    if v.get("plain"):  # Concept Slider loss only
+        del c["xhat"]
+        return c
     if "au" in v:
         c["xhat"]["terms"]["au"]["lambda"] = v["au"]
     if "aus" in v:
@@ -408,7 +412,48 @@ def final(a, cfg):
     write_report(a, cfg, r, "test.md", "Sad on the test seeds")
 
 
-STAGES = dict(inference2=inference2, final=final, screen=screen, inference=inference, pairs=pairs, train=train, report=report, confirm=confirm)
+def control(a, cfg):
+    """Same wording, gate and mask as the chosen slider, without our loss → what does the loss add? (val: scale, test: once)"""
+    from . import train_slider
+
+    v, mask = cfg["control"], cfg["new_slider_eval"]["mask"]
+    n, ref = v["name"], v["versus"]
+    lora = a.out / "checkpoints" / f"{n}.safetensors"
+    if not lora.exists():
+        c = slider_config(n, cfg, best_phrases(a), v)
+        if a.steps:
+            c["steps"] = c["save_every"] = a.steps
+        train_slider.train(c, lora.parent)
+        torch.cuda.empty_cache()
+    gen = Generator(a.out)
+    gen.slider(n, lora, v["start"], mask, v["scales"], a.total)
+    gen.slider(ref["name"], a.out / "checkpoints" / f"{ref['name']}.safetensors", v["start"], mask, [ref["scale"]], a.total)
+    del gen
+    evaluate(a.out)
+    t = add_ok(table(a.out, 2000, 2000 + a.total - 1), cfg["limits"])
+    t = t[(t["name"] == n) | ((t["name"] == ref["name"]) & (t["scale"] == str(ref["scale"])))]
+    write_report(a, cfg, t, "control_val.md", f"Control without our loss, {a.total} validation seeds")
+    goal = t.loc[t["name"] == ref["name"], "sad"].iloc[0]
+    own = t[t["name"] == n]
+    matched = float(own.loc[(own["sad"] - goal).abs().idxmin(), "scale"])
+    scales = sorted({ref["scale"], matched})
+    (a.out / "control.json").write_text(json.dumps(dict(name=n, matched_scale=matched, test_scales=scales), indent=1), encoding="utf-8")
+    print("matched scale:", matched)
+    # the chosen slider is drawn again here, so that both sliders come from the same GPU (images differ slightly between GPU types)
+    again = f"sad_{ref['name']}_again"
+    gen = Generator(a.test_out)
+    for name, f, ss in ((f"sad_{n}", lora, scales), (again, lora.parent / f"{ref['name']}.safetensors", [ref["scale"]])):
+        gen.load(f)
+        gen.G.run(gen.pipe, gen.protocol, a.test_out, "test", "slider", name=name, target="sad", scales=ss, network=gen.net,
+                  limit_seeds=a.test_seeds, mask_fn=gen.mask_fn if mask else None, slider_start=v["start"])
+    del gen
+    evaluate(a.test_out)
+    r = add_ok(table(a.test_out), cfg["limits"])
+    r = r[r["name"].isin([f"sad_{n}", again, f"sad_{ref['name']}", "prompt_sad"])]
+    write_report(a, cfg, r, "control_test.md", "Control without our loss on the test seeds")
+
+
+STAGES = dict(control=control, inference2=inference2, final=final, screen=screen, inference=inference, pairs=pairs, train=train, report=report, confirm=confirm)
 
 
 def main():
@@ -426,8 +471,8 @@ def main():
     ap.add_argument("--test-out", type=Path, help="final stage: folder with the test images")
     ap.add_argument("--test-seeds", type=int, help="final stage: only the first n test seeds (smoke test)")
     a = ap.parse_args()
-    if a.stage == "final" and not a.test_out:
-        ap.error("final needs --test-out")
+    if a.stage in ("final", "control") and not a.test_out:
+        ap.error(f"{a.stage} needs --test-out")
     if a.stage == "train" and not a.family:
         ap.error("train needs --family")
     a.out.mkdir(parents=True, exist_ok=True)

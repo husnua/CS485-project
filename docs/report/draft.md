@@ -20,7 +20,8 @@ recognition (64%) our slider shifts the predicted age bin by +0.12 [0.03, 0.20] 
 Concept Slider with the same gate and mask, and by +0.00 vs. +0.18 under a second age model (FairFace) never used
 in training; a leave-one-out ablation shows the gate and the attribute term matter most. For
 sadness, a wording that the model can draw ("weeping, sorrowful") makes the same method work: 55% mean recognition
-vs. 10% for the prompt, at identity 0.64 vs. 0.24–0.27 for the KDEF-based sliders; a small age shift remains.
+vs. 10% for the prompt, at identity 0.64 vs. 0.24–0.27 for the KDEF-based sliders, and at matched sadness our loss
+reduces the age shift from +0.49 to +0.16.
 
 ## 1. Introduction
 - Problem: emotion words change more than the expression (pilot, Table I; Wei et al. 2026 report this bias in
@@ -172,8 +173,17 @@ Sad (180 pairs; slider and scale chosen on validation by a fixed rule, one test 
 | KDEF + loss @2 | 60 / 64 % | 0.24 | −0.15 [−0.34, 0.03] | −0.26 [−0.39, −0.13] | 0.53 | 32.4 |
 | **ours @2.25** | 53 / 57 % | 0.64 | +0.17 [0.07, 0.26] | +0.09 [0.01, 0.16] | 0.09 | 4.3 |
 
-`docs/findings/2026-12-23-sad-search.md`. [TODO: plain Concept Slider with the same wording + g·M, to separate the
-effect of the wording from the effect of our loss.]
+Effect of our loss: a plain Concept Slider with the same wording, gate and mask, both drawn on the same GPU.
+
+| method | recognized (mean) | identity | Δage ViT | Δage FairFace | skin ΔE |
+|---|---|---|---|---|---|
+| **ours @2.25** | 56 % | 0.63 | +0.16 [0.05, 0.26] | +0.06 [−0.01, 0.13] | 4.5 |
+| Concept Slider + g·M @1.5 (matched sadness) | 57 % | 0.64 | +0.49 [0.40, 0.59] | +0.28 [0.21, 0.35] | 5.2 |
+| Concept Slider + g·M @2.25 (same scale) | 67 % | 0.48 | +0.51 [0.37, 0.66] | +0.21 [0.11, 0.31] | 7.5 |
+
+At matched sadness the paired difference in Δage is −0.33 [−0.44, −0.25] (ViT) and −0.21 [−0.28, −0.16] (FairFace), with
+the same identity. The wording produces the sadness; our loss removes about two thirds of the aging, as for anger.
+`docs/findings/2026-12-23-sad-search.md`.
 
 Earlier sad slider (KDEF + loss, called "our slider" in the next two paragraphs): @2.0 60% recognized vs. KDEF slider @1.5 29%, identity 0.24 vs. 0.27, Δage −0.15 (n.s.) vs. +0.14; skin ΔE 32 vs. 28 (limitation).
 On the same test images, a second classifier (HSEmotion) recognized sadness in 19/180 prompt outputs,
@@ -220,7 +230,8 @@ and restricting the slider to late steps and the face, keeps anger as recognizab
 reducing the age shift by about two thirds (ViT) or to zero (FairFace), with similar identity. The same recipe
 transfers to happiness without tuning. Sadness needs a wording the model can draw: with
 "weeping, sorrowful" the same method reaches 55% mean recognition and keeps identity and skin colour, unlike the
-KDEF-based sliders, but a small age shift and some confusion with anger remain. [TODO: human study result]
+KDEF-based sliders. At matched sadness our loss again removes about two thirds of the age shift; a small shift and
+some confusion with anger remain. [TODO: human study result]
 
 ## Data and code
 Code: this repository (PyTorch). Data: SD1.5 generated portraits (our protocol, `configs/test_protocol.yaml`);

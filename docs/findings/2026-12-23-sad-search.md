@@ -27,8 +27,28 @@ Rows: test seeds 1000 and 1001, all six age/gender cells (not hand-picked).
 - **Eyes are often closed or lowered.**
 - **Young men are weakest:** 43% (ViT) but only 7% (HSEmotion).
 - **Hands:** in 14 of 180 test images a hand touches or covers part of the face (one visual pass over contact sheets, approximate). Without them recognition is the same (53% / 56%), so hands do not explain the result.
-- **What causes the gain is not separated yet:** there is no plain Concept Slider with this wording and the same gate and mask, so we
-  cannot say how much comes from the wording and how much from our loss.
+- **One training seed per slider.**
+
+## What does our loss add? (control, test seeds, 180 pairs)
+
+`c_plain` is a plain Concept Slider with the same wording, gate, mask and training settings, but without our loss. Its test scales were
+fixed in advance: 2.25 (same scale) and 1.5 (the validation scale with the closest `sad`). Both sliders were drawn on the same A100.
+
+| Slider @ scale | sad | identity | Δage ViT [95% CI] | Δage FairFace [95% CI] | skin ΔE |
+|---|---:|---:|---:|---:|---:|
+| **ours @ 2.25** | 55.6% | 0.63 | **+0.16 [0.05, 0.26]** | **+0.06 [−0.01, 0.13]** | 4.5 |
+| without our loss @ 1.5 (matched sadness) | 57.2% | 0.64 | +0.49 [0.40, 0.59] | +0.28 [0.21, 0.35] | 5.2 |
+| without our loss @ 2.25 (same scale) | 67.2% | 0.48 | +0.51 [0.37, 0.66] | +0.21 [0.11, 0.31] | 7.5 |
+
+Paired difference at matched sadness (ours minus control, bootstrap over seeds): Δage −0.33 [−0.44, −0.25] (ViT) and −0.21 [−0.28, −0.16]
+(FairFace); sad −1.7 points [−7.2, 3.9]; identity +0.00 [−0.02, 0.02].
+
+- **The wording makes the face sad; our loss removes about two thirds of the aging** (ViT: +0.49 → +0.16) at the same sadness and
+  identity. This is the same pattern as for anger (+0.34 → +0.12).
+- The loss makes the slider weaker per unit of scale: it needs 2.25 instead of 1.5.
+- The gain in identity over the old slider comes from the text slider with gate and mask, not from the loss.
+- The chosen slider drawn again on the A100 gives nearly the same numbers as the first test run on an L4 (55.6% vs. 55.0%, Δage +0.16
+  vs. +0.17, identity 0.63 vs. 0.64).
 
 ## Question
 
@@ -107,6 +127,7 @@ but most of the sadness goes with it.
 |---|---|
 | `round1/` | tables (`report.md`, `confirm.md`), chosen wordings and sliders, example grid |
 | `round2/` | the same tables for round 2, `finalists.md` and the winner (`final.json`) |
+| `control/` | the slider without our loss: validation and test tables, per-image test measurements |
 | `test/` | test table, pooled rows with confidence intervals, per-image measurements of the new slider, labelled grid |
 | `pooled.csv` | one row per slider and scale, over all validation images, with confidence intervals |
 | `per_image.csv.gz` | every measurement for each of the 4,980 validation images |
@@ -127,6 +148,7 @@ order. After a disconnect, run the cell again: finished images and sliders are s
 |---|---|
 | 23–28 | round 1: screen, inference, pairs + synth, kdef, text, confirm |
 | 29–32 | round 2: inference2, train, confirm, final (test) |
+| 33 | control: the chosen wording without our loss, validation and test |
 
 **One stage by hand** (`P` = the `cs485_project` folder, from the repository root):
 
@@ -137,7 +159,7 @@ python -m emoslider.sad_search train --family text --only text_p1 --out $P/sad_s
 python -m emoslider.sad_search report --out $P/sad_search --ckpt $P/checkpoints
 ```
 
-The `kdef` family also needs `CS485_KDEF` (your own licensed KDEF folder). Do not run `final` by hand: it uses the test seeds.
+The `kdef` family also needs `CS485_KDEF` (your own licensed KDEF folder). Do not run `final` or `control` by hand: they use the test seeds.
 
 **The final slider without the search:**
 
@@ -154,4 +176,4 @@ The existing weights are Drive `sad_search/checkpoints/text_p1.safetensors`
 
 Text sliders can express sadness. Our first one failed most likely because SD1.5 hardly draws the word "sad" (it also had no gate, mask
 or extra loss, so this is not proven). With a wording SD1.5 can draw, the method we use for anger also works for sadness: slightly lower recognition than the old slider, but it is still the same
-person with natural skin colour. Next: train a plain Concept Slider with the same wording, gate and mask to see what our loss adds.
+person with natural skin colour. The wording gives the sadness, and our loss removes about two thirds of the aging that comes with it.

@@ -80,6 +80,9 @@ sliders:
   t2_open_anti: {kind: text, positive: "{phrase1}, teary open eyes looking at the camera", negative: "angry, frowning, eyes closed", start: 5, scales: [1.5, 2.0, 2.5]}
   t2_no4:       {kind: text, positive: "{phrase1}", start: 5, aus: [1, 15], scales: [1.5, 2.0, 2.5]}
   t2_anti_no4:  {kind: text, positive: "{phrase1}", negative: "angry, frowning", start: 5, aus: [1, 15], scales: [1.5, 2.0, 2.5]}
+# Control for the chosen slider: the same wording, gate and mask, but a plain Concept Slider without our loss. Never a candidate.
+# Test scales are fixed in advance: the chosen slider's scale, and the scale whose validation `sad` is closest to the chosen slider's.
+control: {name: c_plain, kind: text, positive: "{phrase1}", start: 5, plain: true, versus: {name: text_p1, scale: 2.25}, scales: [1.5, 1.75, 2.0, 2.25, 2.5]}
 new_slider_eval: {scales: [1.0, 1.5, 2.0], mask: true}
 
 # Existing sliders with inference settings we have not tried (no training). lora is relative to checkpoints/.
