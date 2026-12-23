@@ -118,7 +118,7 @@ Add terms one at a time, evaluate after each (this also produces the ablations):
 - [x] Multiply each LoRA output by `g(t)·M` (M resized to each UNet resolution)
 - [~] `g(t)`: step function done (`--slider-start`, `slider_start_frac`); learned g(t) open
 - [x] Mask M at inference (`--face-mask`, SegFormer parser) — two-pass — BiSeNet on the same-seed slider-off image (D10)
-- [x] Combine with Stage 4 loss (`new_angry_g`; sad: gate removes the expression → sad stays ungated)
+- [x] Combine with Stage 4 loss (`new_angry_g`; the gate removes the expression of the KDEF sad slider; the text slider `new_sad_text_g` with "weeping, sorrowful" works with g·M — docs/findings/2026-12-23-sad-search.md)
 - **Milestone M5:** final method = new loss + g(t)·M.
 
 ## Stage 6 — Full evaluation, ablations, human study · all · [#8](https://github.com/husnua/CS485-project/issues/8)

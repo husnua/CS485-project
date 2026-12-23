@@ -1,8 +1,34 @@
-# Sad search: new wordings, pairs, gates and scales (validation; round 2 still running)
+# Sad: "weeping, sorrowful" text slider is recognized in 55% on the test set and keeps the person
 
-**Status, 2026-12-23 14:20 (UTC+3):** round 1 is finished. Round 2 is running on Colab: its no-training part is done, the
-first of its five new sliders (`t2_anti`) is trained and the second (`t2_open`) is in training. None of the new sliders has a
-test-set number yet, and the sad method in the report is unchanged until round 2 is done.
+**Decision:** our sad method is now a text slider with the wording "weeping, sorrowful" and the same loss, gate and mask as for anger
+(`configs/sliders/new_sad_text_g.yaml`, scale 2.25). It replaces the ungated KDEF-based slider `new_sad_A`.
+
+## Test result (seeds 1000–1029, 180 pairs per row)
+
+| Method | sad (ViT / HSEmotion) | identity | Δage ViT [95% CI] | Δage FairFace [95% CI] | LPIPS outside | skin ΔE |
+|---|---:|---:|---:|---:|---:|---:|
+| prompt "sad" | 9% / 11% | 0.71 | +0.21 [0.14, 0.29] | +0.17 [0.10, 0.24] | 0.18 | 7.7 |
+| KDEF image slider @ 1.5 | 29% / 66% | 0.27 | +0.14 [−0.01, 0.27] | −0.05 [−0.16, 0.05] | 0.48 | 27.7 |
+| old method `new_sad_A` @ 2 | 60% / 64% | 0.24 | −0.15 [−0.34, 0.03] | −0.26 [−0.39, −0.13] | 0.53 | 32.4 |
+| **new method `text_p1` @ 2.25** | **53% / 57%** | **0.64** | +0.17 [0.07, 0.26] | +0.09 [0.01, 0.16] | **0.09** | **4.3** |
+
+Mean recognition: new 55% [49, 61], old 62% [54, 71], prompt 10% [6, 15] (bootstrap over seeds). Only this one new slider was run on
+the test seeds, with a rule fixed before round 2.
+
+![neutral, prompt, KDEF slider, old slider, new slider](sad-search/test/test_grid.jpg)
+
+Rows: test seeds 1000 and 1001, all six age/gender cells (not hand-picked).
+
+**What is still wrong**
+
+- **Aging is not removed:** the shift is small but significant with both age models, and not clearly smaller than the prompt's.
+- **Read as angry:** 12% (ViT) / 30% (HSEmotion) of the test images. The slider mostly lowers the brow (AU4 +1.88); the mouth corners
+  (AU15 +0.09) and inner brows (AU1 +0.08) barely move.
+- **Eyes are often closed or lowered.**
+- **Young men are weakest:** 43% (ViT) but only 7% (HSEmotion).
+- **Hands:** in 14 of 180 test images a hand touches or covers part of the face (one visual pass over contact sheets, approximate). Without them recognition is the same (53% / 56%), so hands do not explain the result.
+- **What causes the gain is not separated yet:** there is no plain Concept Slider with this wording and the same gate and mask, so we
+  cannot say how much comes from the wording and how much from our loss.
 
 ## Question
 
@@ -52,26 +78,38 @@ Slider names: `text_p1` / `text_p2` = text slider with wording 1 / 2; `_s3` = tr
 Columns: neutral, prompt "sad", `text_p1` @ 2, `text_p2` @ 2, `old_kdef_s3M` @ 1.5, `old_A_s0` @ 2. Rows: seeds 2010 and 2011, six
 age/gender cells each (not hand-picked).
 
-## Round 2 so far (search seeds 2000–2009 only, not confirmed)
+## Round 2
 
-| Slider @ scale | sad | read as angry | identity | no face | ok |
-|---|---:|---:|---:|---:|---|
-| `text_p1` @ 2 (round 1) | 43.3% | 26.7% | 0.624 | 10.0% | yes |
-| `text_p1` @ 2.25 | 54.2% | 19.2% | 0.544 | 10.0% | yes, at the no-face limit |
-| `text_p1_i4` @ 1.75 | 49.2% | 21.7% | 0.565 | 6.7% | yes |
-| `text_p2` @ 2.25 | 49.2% | 21.7% | 0.520 | 8.3% | yes |
-| `text_p2` @ 2.5 | 63.3% | 17.5% | 0.454 | 5.0% | no (identity) |
+| Slider @ scale (search seeds 2000–2009, n = 60) | sad | read as angry | identity | ok |
+|---|---:|---:|---:|---|
+| `text_p1` @ 2.25 | 54.2% | 19.2% | 0.544 | yes |
+| `t2_open` @ 2 ("teary open eyes" wording) | 40.8% | 18.3% | 0.567 | yes |
+| `t2_no4` @ 2 (AU loss without AU4) | 34.2% | 15.0% | 0.647 | yes |
+| `t2_anti` @ 2.5 (negative "angry, frowning") | 25.8% | 2.5% | 0.659 | yes |
+| `t2_anti_no4` @ 2.5 | 15.0% | 0.8% | 0.650 | yes |
+| `t2_open_anti` @ 2.5 | 5.8% | 6.7% | 0.724 | yes |
 
-These rows were used for choosing, so expect lower numbers on new seeds: `text_p1` @ 2 fell from 43.3% to 36.7%.
+None of the five new sliders beats the round 1 slider at a slightly higher scale. Pushing away from "angry" does remove the angry look,
+but most of the sadness goes with it.
+
+| Finalists, all 20 validation seeds (n = 120) | sad | identity | ok |
+|---|---:|---:|---|
+| **`text_p1` @ 2.25 (winner)** | **49.2%** | 0.586 | yes |
+| `text_p2` @ 2.25 | 44.6% | 0.560 | yes |
+| `text_p1_i4` @ 1.75 | 41.7% | 0.619 | yes |
+| `text_p1` @ 2 | 40.0% | 0.660 | yes |
+| `old_kdef_s3M` @ 1.5 | 30.4% | 0.503 | yes |
+| `old_A_s0` @ 2 (old method) | 66.7% | 0.229 | no |
 
 ## Data in this repository ([sad-search/](sad-search/))
 
 | File | Content |
 |---|---|
 | `round1/` | tables (`report.md`, `confirm.md`), chosen wordings and sliders, example grid |
-| `round2_partial/` | table and current top three after the no-training part of round 2 |
-| `pooled.csv` | one row per slider and scale, over all images made so far, with confidence intervals |
-| `per_image.csv.gz` | every measurement for each of the 3,900 images |
+| `round2/` | the same tables for round 2, `finalists.md` and the winner (`final.json`) |
+| `test/` | test table, pooled rows with confidence intervals, per-image measurements of the new slider, labelled grid |
+| `pooled.csv` | one row per slider and scale, over all validation images, with confidence intervals |
+| `per_image.csv.gz` | every measurement for each of the 4,980 validation images |
 | `metadata.csv.gz` | prompt, seed, age, gender, slider and scale of each image; joins on `path` |
 | `pairs/` | the SD1.5 neutral/sad pairs: candidates with filter scores, the chosen pairs, preview |
 | `train_logs/` | loss values during training, one JSON object per line |
@@ -101,8 +139,19 @@ python -m emoslider.sad_search report --out $P/sad_search --ckpt $P/checkpoints
 
 The `kdef` family also needs `CS485_KDEF` (your own licensed KDEF folder). Do not run `final` by hand: it uses the test seeds.
 
+**The final slider without the search:**
+
+```bash
+python -m emoslider.train_slider --config configs/sliders/new_sad_text_g.yaml --out CKPT
+python -m emoslider.generate --out OUT --split validation --method slider --lora CKPT/new_sad_text_g.safetensors \
+    --name new_sad_text_g --target sad --scales 2.25 --slider-start 5 --face-mask
+```
+
+The existing weights are Drive `sad_search/checkpoints/text_p1.safetensors`
+(SHA-256 `4607123cec5d857cd7ba4f72f8adb2bb0fa02271166815745d1a57ddb7876950`).
+
 ## Takeaway
 
-A wording that SD1.5 can draw gives the first sad slider within our limits, at about 37% recognition on unseen validation seeds against
-3% for the prompt. It is not solved: the strong old slider is recognized more often, but only by changing the person. Next: finish
-round 2, test the one winner, then update the method and the report.
+Text sliders can express sadness. Our first one failed most likely because SD1.5 hardly draws the word "sad" (it also had no gate, mask
+or extra loss, so this is not proven). With a wording SD1.5 can draw, the method we use for anger also works for sadness: slightly lower recognition than the old slider, but it is still the same
+person with natural skin colour. Next: train a plain Concept Slider with the same wording, gate and mask to see what our loss adds.
