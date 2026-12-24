@@ -1,0 +1,676 @@
+code,answer,version,task,emotion,method,age,gender,seed,plain_side,old_side,rater
+101,Nötr (ifadesiz),1,expression,angry,plain,65,man,1006,,,1
+101,Kızgın,1,expression,angry,plain,65,man,1006,,,2
+101,Nötr (ifadesiz),1,expression,angry,plain,65,man,1006,,,4
+101,Kızgın,1,expression,angry,plain,65,man,1006,,,6
+101,Kızgın,1,expression,angry,plain,65,man,1006,,,12
+101,Üzgün,1,expression,angry,plain,65,man,1006,,,16
+101,Nötr (ifadesiz),1,expression,angry,plain,65,man,1006,,,19
+101,Kızgın,1,expression,angry,plain,65,man,1006,,,32
+101,Kızgın,1,expression,angry,plain,65,man,1006,,,34
+101,Üzgün,1,expression,angry,plain,65,man,1006,,,35
+101,Kızgın,1,expression,angry,plain,65,man,1006,,,43
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,1
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,2
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,4
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,6
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,12
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,16
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,19
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,32
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,34
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,35
+102,A,1,age,sad,ours_vs_plain,65,woman,1029,A,,43
+103,B,1,age,angry,ours_vs_plain,25,man,1004,B,,1
+103,B,1,age,angry,ours_vs_plain,25,man,1004,B,,2
+103,B,1,age,angry,ours_vs_plain,25,man,1004,B,,4
+103,A,1,age,angry,ours_vs_plain,25,man,1004,B,,6
+103,A,1,age,angry,ours_vs_plain,25,man,1004,B,,12
+103,A,1,age,angry,ours_vs_plain,25,man,1004,B,,16
+103,A,1,age,angry,ours_vs_plain,25,man,1004,B,,19
+103,B,1,age,angry,ours_vs_plain,25,man,1004,B,,32
+103,B,1,age,angry,ours_vs_plain,25,man,1004,B,,34
+103,B,1,age,angry,ours_vs_plain,25,man,1004,B,,35
+103,B,1,age,angry,ours_vs_plain,25,man,1004,B,,43
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,1
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,2
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,4
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,6
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,12
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,16
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,19
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,32
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,34
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,35
+104,A,1,age,angry,ours_vs_plain,65,woman,1012,A,,43
+105,B,1,age,sad,ours_vs_plain,25,man,1013,B,,1
+105,A,1,age,sad,ours_vs_plain,25,man,1013,B,,2
+105,B,1,age,sad,ours_vs_plain,25,man,1013,B,,4
+105,A,1,age,sad,ours_vs_plain,25,man,1013,B,,6
+105,A,1,age,sad,ours_vs_plain,25,man,1013,B,,12
+105,A,1,age,sad,ours_vs_plain,25,man,1013,B,,16
+105,A,1,age,sad,ours_vs_plain,25,man,1013,B,,19
+105,A,1,age,sad,ours_vs_plain,25,man,1013,B,,32
+105,A,1,age,sad,ours_vs_plain,25,man,1013,B,,34
+105,B,1,age,sad,ours_vs_plain,25,man,1013,B,,35
+105,A,1,age,sad,ours_vs_plain,25,man,1013,B,,43
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,1
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,2
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,4
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,6
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,12
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,16
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,19
+106,A,1,age,angry,ours_vs_plain,45,woman,1013,B,,32
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,34
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,35
+106,B,1,age,angry,ours_vs_plain,45,woman,1013,B,,43
+107,Kızgın,1,expression,angry,prompt,25,man,1012,,,1
+107,Kızgın,1,expression,angry,prompt,25,man,1012,,,2
+107,Kızgın,1,expression,angry,prompt,25,man,1012,,,4
+107,Nötr (ifadesiz),1,expression,angry,prompt,25,man,1012,,,6
+107,Üzgün,1,expression,angry,prompt,25,man,1012,,,12
+107,Kızgın,1,expression,angry,prompt,25,man,1012,,,16
+107,Kızgın,1,expression,angry,prompt,25,man,1012,,,19
+107,Üzgün,1,expression,angry,prompt,25,man,1012,,,32
+107,Nötr (ifadesiz),1,expression,angry,prompt,25,man,1012,,,34
+107,Nötr (ifadesiz),1,expression,angry,prompt,25,man,1012,,,35
+107,Nötr (ifadesiz),1,expression,angry,prompt,25,man,1012,,,43
+108,B,1,age,sad,ours_vs_plain,65,man,1028,B,,1
+108,A,1,age,sad,ours_vs_plain,65,man,1028,B,,2
+108,A,1,age,sad,ours_vs_plain,65,man,1028,B,,4
+108,B,1,age,sad,ours_vs_plain,65,man,1028,B,,6
+108,A,1,age,sad,ours_vs_plain,65,man,1028,B,,12
+108,B,1,age,sad,ours_vs_plain,65,man,1028,B,,16
+108,B,1,age,sad,ours_vs_plain,65,man,1028,B,,19
+108,A,1,age,sad,ours_vs_plain,65,man,1028,B,,32
+108,B,1,age,sad,ours_vs_plain,65,man,1028,B,,34
+108,B,1,age,sad,ours_vs_plain,65,man,1028,B,,35
+108,B,1,age,sad,ours_vs_plain,65,man,1028,B,,43
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,1
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,2
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,4
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,6
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,12
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,16
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,19
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,32
+109,Nötr (ifadesiz),1,expression,sad,ours,25,woman,1027,,,34
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,35
+109,Üzgün,1,expression,sad,ours,25,woman,1027,,,43
+110,Üzgün,1,expression,angry,ours,45,man,1002,,,1
+110,Kızgın,1,expression,angry,ours,45,man,1002,,,2
+110,Kızgın,1,expression,angry,ours,45,man,1002,,,4
+110,Üzgün,1,expression,angry,ours,45,man,1002,,,6
+110,Üzgün,1,expression,angry,ours,45,man,1002,,,12
+110,Üzgün,1,expression,angry,ours,45,man,1002,,,16
+110,Üzgün,1,expression,angry,ours,45,man,1002,,,19
+110,Üzgün,1,expression,angry,ours,45,man,1002,,,32
+110,Diğer,1,expression,angry,ours,45,man,1002,,,34
+110,Kızgın,1,expression,angry,ours,45,man,1002,,,35
+110,Üzgün,1,expression,angry,ours,45,man,1002,,,43
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,1
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,2
+111,A,1,age,sad,ours_vs_plain,45,woman,1002,A,,4
+111,A,1,age,sad,ours_vs_plain,45,woman,1002,A,,6
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,12
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,16
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,19
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,32
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,34
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,35
+111,B,1,age,sad,ours_vs_plain,45,woman,1002,A,,43
+112,A,1,check,,,25,woman,1000,,A,1
+112,A,1,check,,,25,woman,1000,,A,2
+112,A,1,check,,,25,woman,1000,,A,4
+112,A,1,check,,,25,woman,1000,,A,6
+112,A,1,check,,,25,woman,1000,,A,12
+112,A,1,check,,,25,woman,1000,,A,16
+112,A,1,check,,,25,woman,1000,,A,19
+112,A,1,check,,,25,woman,1000,,A,32
+112,A,1,check,,,25,woman,1000,,A,34
+112,A,1,check,,,25,woman,1000,,A,35
+112,A,1,check,,,25,woman,1000,,A,43
+113,B,1,age,angry,ours_vs_plain,65,man,1010,A,,1
+113,A,1,age,angry,ours_vs_plain,65,man,1010,A,,2
+113,B,1,age,angry,ours_vs_plain,65,man,1010,A,,4
+113,B,1,age,angry,ours_vs_plain,65,man,1010,A,,6
+113,A,1,age,angry,ours_vs_plain,65,man,1010,A,,12
+113,B,1,age,angry,ours_vs_plain,65,man,1010,A,,16
+113,A,1,age,angry,ours_vs_plain,65,man,1010,A,,19
+113,B,1,age,angry,ours_vs_plain,65,man,1010,A,,32
+113,B,1,age,angry,ours_vs_plain,65,man,1010,A,,34
+113,B,1,age,angry,ours_vs_plain,65,man,1010,A,,35
+113,A,1,age,angry,ours_vs_plain,65,man,1010,A,,43
+114,Üzgün,1,expression,sad,prompt,65,woman,1014,,,1
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,2
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,4
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,6
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,12
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,16
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,19
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,32
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,34
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,35
+114,Nötr (ifadesiz),1,expression,sad,prompt,65,woman,1014,,,43
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,1
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,2
+115,Nötr (ifadesiz),1,expression,sad,plain,45,woman,1027,,,4
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,6
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,12
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,16
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,19
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,32
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,34
+115,Üzgün,1,expression,sad,plain,45,woman,1027,,,35
+115,Diğer,1,expression,sad,plain,45,woman,1027,,,43
+201,B,2,age,sad,ours_vs_plain,65,woman,1020,A,,7
+201,A,2,age,sad,ours_vs_plain,65,woman,1020,A,,13
+201,A,2,age,sad,ours_vs_plain,65,woman,1020,A,,20
+201,A,2,age,sad,ours_vs_plain,65,woman,1020,A,,26
+201,A,2,age,sad,ours_vs_plain,65,woman,1020,A,,30
+201,A,2,age,sad,ours_vs_plain,65,woman,1020,A,,36
+201,A,2,age,sad,ours_vs_plain,65,woman,1020,A,,39
+202,A,2,age,angry,ours_vs_plain,65,woman,1024,A,,7
+202,A,2,age,angry,ours_vs_plain,65,woman,1024,A,,13
+202,A,2,age,angry,ours_vs_plain,65,woman,1024,A,,20
+202,A,2,age,angry,ours_vs_plain,65,woman,1024,A,,26
+202,A,2,age,angry,ours_vs_plain,65,woman,1024,A,,30
+202,A,2,age,angry,ours_vs_plain,65,woman,1024,A,,36
+202,A,2,age,angry,ours_vs_plain,65,woman,1024,A,,39
+203,Üzgün,2,expression,sad,prompt,25,man,1010,,,7
+203,Mutlu,2,expression,sad,prompt,25,man,1010,,,13
+203,Nötr (ifadesiz),2,expression,sad,prompt,25,man,1010,,,20
+203,Diğer,2,expression,sad,prompt,25,man,1010,,,26
+203,Kızgın,2,expression,sad,prompt,25,man,1010,,,30
+203,Nötr (ifadesiz),2,expression,sad,prompt,25,man,1010,,,36
+203,Nötr (ifadesiz),2,expression,sad,prompt,25,man,1010,,,39
+204,Üzgün,2,expression,angry,prompt,25,woman,1022,,,7
+204,Nötr (ifadesiz),2,expression,angry,prompt,25,woman,1022,,,13
+204,Nötr (ifadesiz),2,expression,angry,prompt,25,woman,1022,,,20
+204,Üzgün,2,expression,angry,prompt,25,woman,1022,,,26
+204,Nötr (ifadesiz),2,expression,angry,prompt,25,woman,1022,,,30
+204,Nötr (ifadesiz),2,expression,angry,prompt,25,woman,1022,,,36
+204,Nötr (ifadesiz),2,expression,angry,prompt,25,woman,1022,,,39
+205,Kızgın,2,expression,sad,ours,45,man,1001,,,7
+205,Üzgün,2,expression,sad,ours,45,man,1001,,,13
+205,Üzgün,2,expression,sad,ours,45,man,1001,,,20
+205,Üzgün,2,expression,sad,ours,45,man,1001,,,26
+205,Üzgün,2,expression,sad,ours,45,man,1001,,,30
+205,Üzgün,2,expression,sad,ours,45,man,1001,,,36
+205,Üzgün,2,expression,sad,ours,45,man,1001,,,39
+206,Kızgın,2,expression,angry,ours,45,woman,1019,,,7
+206,Nötr (ifadesiz),2,expression,angry,ours,45,woman,1019,,,13
+206,Diğer,2,expression,angry,ours,45,woman,1019,,,20
+206,Kızgın,2,expression,angry,ours,45,woman,1019,,,26
+206,Kızgın,2,expression,angry,ours,45,woman,1019,,,30
+206,Nötr (ifadesiz),2,expression,angry,ours,45,woman,1019,,,36
+206,Kızgın,2,expression,angry,ours,45,woman,1019,,,39
+207,Nötr (ifadesiz),2,expression,sad,plain,65,man,1019,,,7
+207,Üzgün,2,expression,sad,plain,65,man,1019,,,13
+207,Nötr (ifadesiz),2,expression,sad,plain,65,man,1019,,,20
+207,Üzgün,2,expression,sad,plain,65,man,1019,,,26
+207,Nötr (ifadesiz),2,expression,sad,plain,65,man,1019,,,30
+207,Üzgün,2,expression,sad,plain,65,man,1019,,,36
+207,Üzgün,2,expression,sad,plain,65,man,1019,,,39
+208,B,2,age,angry,ours_vs_plain,25,woman,1003,B,,7
+208,B,2,age,angry,ours_vs_plain,25,woman,1003,B,,13
+208,B,2,age,angry,ours_vs_plain,25,woman,1003,B,,20
+208,B,2,age,angry,ours_vs_plain,25,woman,1003,B,,26
+208,B,2,age,angry,ours_vs_plain,25,woman,1003,B,,30
+208,A,2,age,angry,ours_vs_plain,25,woman,1003,B,,36
+208,A,2,age,angry,ours_vs_plain,25,woman,1003,B,,39
+209,B,2,age,sad,ours_vs_plain,65,man,1026,B,,7
+209,B,2,age,sad,ours_vs_plain,65,man,1026,B,,13
+209,B,2,age,sad,ours_vs_plain,65,man,1026,B,,20
+209,B,2,age,sad,ours_vs_plain,65,man,1026,B,,26
+209,B,2,age,sad,ours_vs_plain,65,man,1026,B,,30
+209,A,2,age,sad,ours_vs_plain,65,man,1026,B,,36
+209,B,2,age,sad,ours_vs_plain,65,man,1026,B,,39
+210,A,2,age,angry,ours_vs_plain,65,man,1021,A,,7
+210,B,2,age,angry,ours_vs_plain,65,man,1021,A,,13
+210,A,2,age,angry,ours_vs_plain,65,man,1021,A,,20
+210,A,2,age,angry,ours_vs_plain,65,man,1021,A,,26
+210,A,2,age,angry,ours_vs_plain,65,man,1021,A,,30
+210,B,2,age,angry,ours_vs_plain,65,man,1021,A,,36
+210,A,2,age,angry,ours_vs_plain,65,man,1021,A,,39
+211,B,2,age,sad,ours_vs_plain,25,woman,1028,B,,7
+211,B,2,age,sad,ours_vs_plain,25,woman,1028,B,,13
+211,B,2,age,sad,ours_vs_plain,25,woman,1028,B,,20
+211,B,2,age,sad,ours_vs_plain,25,woman,1028,B,,26
+211,B,2,age,sad,ours_vs_plain,25,woman,1028,B,,30
+211,B,2,age,sad,ours_vs_plain,25,woman,1028,B,,36
+211,B,2,age,sad,ours_vs_plain,25,woman,1028,B,,39
+212,B,2,check,,,25,man,1001,,B,7
+212,B,2,check,,,25,man,1001,,B,13
+212,B,2,check,,,25,man,1001,,B,20
+212,B,2,check,,,25,man,1001,,B,26
+212,B,2,check,,,25,man,1001,,B,30
+212,B,2,check,,,25,man,1001,,B,36
+212,B,2,check,,,25,man,1001,,B,39
+213,A,2,age,angry,ours_vs_plain,25,man,1029,B,,7
+213,A,2,age,angry,ours_vs_plain,25,man,1029,B,,13
+213,A,2,age,angry,ours_vs_plain,25,man,1029,B,,20
+213,B,2,age,angry,ours_vs_plain,25,man,1029,B,,26
+213,A,2,age,angry,ours_vs_plain,25,man,1029,B,,30
+213,A,2,age,angry,ours_vs_plain,25,man,1029,B,,36
+213,A,2,age,angry,ours_vs_plain,25,man,1029,B,,39
+214,A,2,age,sad,ours_vs_plain,25,man,1015,A,,7
+214,A,2,age,sad,ours_vs_plain,25,man,1015,A,,13
+214,B,2,age,sad,ours_vs_plain,25,man,1015,A,,20
+214,A,2,age,sad,ours_vs_plain,25,man,1015,A,,26
+214,A,2,age,sad,ours_vs_plain,25,man,1015,A,,30
+214,A,2,age,sad,ours_vs_plain,25,man,1015,A,,36
+214,A,2,age,sad,ours_vs_plain,25,man,1015,A,,39
+215,Kızgın,2,expression,angry,plain,65,woman,1004,,,7
+215,Kızgın,2,expression,angry,plain,65,woman,1004,,,13
+215,Kızgın,2,expression,angry,plain,65,woman,1004,,,20
+215,Kızgın,2,expression,angry,plain,65,woman,1004,,,26
+215,Kızgın,2,expression,angry,plain,65,woman,1004,,,30
+215,Kızgın,2,expression,angry,plain,65,woman,1004,,,36
+215,Kızgın,2,expression,angry,plain,65,woman,1004,,,39
+301,A,3,age,sad,ours_vs_plain,65,woman,1016,A,,5
+301,A,3,age,sad,ours_vs_plain,65,woman,1016,A,,9
+301,A,3,age,sad,ours_vs_plain,65,woman,1016,A,,11
+301,A,3,age,sad,ours_vs_plain,65,woman,1016,A,,14
+301,A,3,age,sad,ours_vs_plain,65,woman,1016,A,,18
+301,A,3,age,sad,ours_vs_plain,65,woman,1016,A,,21
+301,A,3,age,sad,ours_vs_plain,65,woman,1016,A,,25
+301,A,3,age,sad,ours_vs_plain,65,woman,1016,A,,29
+301,B,3,age,sad,ours_vs_plain,65,woman,1016,A,,40
+302,B,3,age,angry,ours_vs_plain,45,man,1023,B,,5
+302,B,3,age,angry,ours_vs_plain,45,man,1023,B,,9
+302,A,3,age,angry,ours_vs_plain,45,man,1023,B,,11
+302,A,3,age,angry,ours_vs_plain,45,man,1023,B,,14
+302,B,3,age,angry,ours_vs_plain,45,man,1023,B,,18
+302,B,3,age,angry,ours_vs_plain,45,man,1023,B,,21
+302,B,3,age,angry,ours_vs_plain,45,man,1023,B,,25
+302,A,3,age,angry,ours_vs_plain,45,man,1023,B,,29
+302,B,3,age,angry,ours_vs_plain,45,man,1023,B,,40
+303,Nötr (ifadesiz),3,expression,angry,ours,65,man,1006,,,5
+303,Üzgün,3,expression,angry,ours,65,man,1006,,,9
+303,Nötr (ifadesiz),3,expression,angry,ours,65,man,1006,,,11
+303,Diğer,3,expression,angry,ours,65,man,1006,,,14
+303,Üzgün,3,expression,angry,ours,65,man,1006,,,18
+303,Nötr (ifadesiz),3,expression,angry,ours,65,man,1006,,,21
+303,Üzgün,3,expression,angry,ours,65,man,1006,,,25
+303,Kızgın,3,expression,angry,ours,65,man,1006,,,29
+303,Nötr (ifadesiz),3,expression,angry,ours,65,man,1006,,,40
+304,B,3,age,sad,ours_vs_plain,25,woman,1029,B,,5
+304,B,3,age,sad,ours_vs_plain,25,woman,1029,B,,9
+304,A,3,age,sad,ours_vs_plain,25,woman,1029,B,,11
+304,A,3,age,sad,ours_vs_plain,25,woman,1029,B,,14
+304,B,3,age,sad,ours_vs_plain,25,woman,1029,B,,18
+304,B,3,age,sad,ours_vs_plain,25,woman,1029,B,,21
+304,B,3,age,sad,ours_vs_plain,25,woman,1029,B,,25
+304,B,3,age,sad,ours_vs_plain,25,woman,1029,B,,29
+304,B,3,age,sad,ours_vs_plain,25,woman,1029,B,,40
+305,B,3,check,,,25,woman,1001,,B,5
+305,B,3,check,,,25,woman,1001,,B,9
+305,B,3,check,,,25,woman,1001,,B,11
+305,B,3,check,,,25,woman,1001,,B,14
+305,B,3,check,,,25,woman,1001,,B,18
+305,B,3,check,,,25,woman,1001,,B,21
+305,B,3,check,,,25,woman,1001,,B,25
+305,B,3,check,,,25,woman,1001,,B,29
+305,B,3,check,,,25,woman,1001,,B,40
+306,Nötr (ifadesiz),3,expression,angry,plain,25,man,1012,,,5
+306,Nötr (ifadesiz),3,expression,angry,plain,25,man,1012,,,9
+306,Kızgın,3,expression,angry,plain,25,man,1012,,,11
+306,Diğer,3,expression,angry,plain,25,man,1012,,,14
+306,Üzgün,3,expression,angry,plain,25,man,1012,,,18
+306,Üzgün,3,expression,angry,plain,25,man,1012,,,21
+306,Kızgın,3,expression,angry,plain,25,man,1012,,,25
+306,Diğer,3,expression,angry,plain,25,man,1012,,,29
+306,Kızgın,3,expression,angry,plain,25,man,1012,,,40
+307,A,3,age,angry,ours_vs_plain,25,woman,1023,A,,5
+307,A,3,age,angry,ours_vs_plain,25,woman,1023,A,,9
+307,A,3,age,angry,ours_vs_plain,25,woman,1023,A,,11
+307,A,3,age,angry,ours_vs_plain,25,woman,1023,A,,14
+307,B,3,age,angry,ours_vs_plain,25,woman,1023,A,,18
+307,A,3,age,angry,ours_vs_plain,25,woman,1023,A,,21
+307,A,3,age,angry,ours_vs_plain,25,woman,1023,A,,25
+307,B,3,age,angry,ours_vs_plain,25,woman,1023,A,,29
+307,B,3,age,angry,ours_vs_plain,25,woman,1023,A,,40
+308,B,3,age,angry,ours_vs_plain,25,man,1006,A,,5
+308,B,3,age,angry,ours_vs_plain,25,man,1006,A,,9
+308,B,3,age,angry,ours_vs_plain,25,man,1006,A,,11
+308,A,3,age,angry,ours_vs_plain,25,man,1006,A,,14
+308,B,3,age,angry,ours_vs_plain,25,man,1006,A,,18
+308,B,3,age,angry,ours_vs_plain,25,man,1006,A,,21
+308,B,3,age,angry,ours_vs_plain,25,man,1006,A,,25
+308,B,3,age,angry,ours_vs_plain,25,man,1006,A,,29
+308,B,3,age,angry,ours_vs_plain,25,man,1006,A,,40
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,5
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,9
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,11
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,14
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,18
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,21
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,25
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,29
+309,Nötr (ifadesiz),3,expression,sad,prompt,25,woman,1027,,,40
+310,A,3,age,sad,ours_vs_plain,25,man,1026,A,,5
+310,A,3,age,sad,ours_vs_plain,25,man,1026,A,,9
+310,A,3,age,sad,ours_vs_plain,25,man,1026,A,,11
+310,A,3,age,sad,ours_vs_plain,25,man,1026,A,,14
+310,B,3,age,sad,ours_vs_plain,25,man,1026,A,,18
+310,A,3,age,sad,ours_vs_plain,25,man,1026,A,,21
+310,A,3,age,sad,ours_vs_plain,25,man,1026,A,,25
+310,A,3,age,sad,ours_vs_plain,25,man,1026,A,,29
+310,B,3,age,sad,ours_vs_plain,25,man,1026,A,,40
+311,B,3,age,angry,ours_vs_plain,65,woman,1026,B,,5
+311,B,3,age,angry,ours_vs_plain,65,woman,1026,B,,9
+311,B,3,age,angry,ours_vs_plain,65,woman,1026,B,,11
+311,B,3,age,angry,ours_vs_plain,65,woman,1026,B,,14
+311,B,3,age,angry,ours_vs_plain,65,woman,1026,B,,18
+311,B,3,age,angry,ours_vs_plain,65,woman,1026,B,,21
+311,B,3,age,angry,ours_vs_plain,65,woman,1026,B,,25
+311,B,3,age,angry,ours_vs_plain,65,woman,1026,B,,29
+311,A,3,age,angry,ours_vs_plain,65,woman,1026,B,,40
+312,A,3,age,sad,ours_vs_plain,45,man,1013,B,,5
+312,A,3,age,sad,ours_vs_plain,45,man,1013,B,,9
+312,B,3,age,sad,ours_vs_plain,45,man,1013,B,,11
+312,B,3,age,sad,ours_vs_plain,45,man,1013,B,,14
+312,A,3,age,sad,ours_vs_plain,45,man,1013,B,,18
+312,A,3,age,sad,ours_vs_plain,45,man,1013,B,,21
+312,B,3,age,sad,ours_vs_plain,45,man,1013,B,,25
+312,A,3,age,sad,ours_vs_plain,45,man,1013,B,,29
+312,A,3,age,sad,ours_vs_plain,45,man,1013,B,,40
+313,Üzgün,3,expression,sad,ours,45,woman,1027,,,5
+313,Üzgün,3,expression,sad,ours,45,woman,1027,,,9
+313,Nötr (ifadesiz),3,expression,sad,ours,45,woman,1027,,,11
+313,Üzgün,3,expression,sad,ours,45,woman,1027,,,14
+313,Üzgün,3,expression,sad,ours,45,woman,1027,,,18
+313,Üzgün,3,expression,sad,ours,45,woman,1027,,,21
+313,Üzgün,3,expression,sad,ours,45,woman,1027,,,25
+313,Üzgün,3,expression,sad,ours,45,woman,1027,,,29
+313,Üzgün,3,expression,sad,ours,45,woman,1027,,,40
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,5
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,9
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,11
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,14
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,18
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,21
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,25
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,29
+314,Üzgün,3,expression,angry,prompt,45,man,1002,,,40
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,5
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,9
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,11
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,14
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,18
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,21
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,25
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,29
+315,Üzgün,3,expression,sad,plain,65,woman,1014,,,40
+401,Nötr (ifadesiz),4,expression,sad,prompt,45,man,1001,,,8
+401,Nötr (ifadesiz),4,expression,sad,prompt,45,man,1001,,,22
+401,Nötr (ifadesiz),4,expression,sad,prompt,45,man,1001,,,28
+401,Üzgün,4,expression,sad,prompt,45,man,1001,,,33
+401,Nötr (ifadesiz),4,expression,sad,prompt,45,man,1001,,,37
+402,B,4,age,angry,ours_vs_plain,45,woman,1025,B,,8
+402,B,4,age,angry,ours_vs_plain,45,woman,1025,B,,22
+402,B,4,age,angry,ours_vs_plain,45,woman,1025,B,,28
+402,B,4,age,angry,ours_vs_plain,45,woman,1025,B,,33
+402,B,4,age,angry,ours_vs_plain,45,woman,1025,B,,37
+403,A,4,age,angry,ours_vs_plain,25,woman,1002,A,,8
+403,A,4,age,angry,ours_vs_plain,25,woman,1002,A,,22
+403,A,4,age,angry,ours_vs_plain,25,woman,1002,A,,28
+403,B,4,age,angry,ours_vs_plain,25,woman,1002,A,,33
+403,A,4,age,angry,ours_vs_plain,25,woman,1002,A,,37
+404,A,4,age,sad,ours_vs_plain,25,woman,1026,A,,8
+404,A,4,age,sad,ours_vs_plain,25,woman,1026,A,,22
+404,B,4,age,sad,ours_vs_plain,25,woman,1026,A,,28
+404,A,4,age,sad,ours_vs_plain,25,woman,1026,A,,33
+404,B,4,age,sad,ours_vs_plain,25,woman,1026,A,,37
+405,A,4,age,sad,ours_vs_plain,25,man,1021,B,,8
+405,A,4,age,sad,ours_vs_plain,25,man,1021,B,,22
+405,A,4,age,sad,ours_vs_plain,25,man,1021,B,,28
+405,A,4,age,sad,ours_vs_plain,25,man,1021,B,,33
+405,B,4,age,sad,ours_vs_plain,25,man,1021,B,,37
+406,A,4,age,angry,ours_vs_plain,45,man,1007,B,,8
+406,B,4,age,angry,ours_vs_plain,45,man,1007,B,,22
+406,A,4,age,angry,ours_vs_plain,45,man,1007,B,,28
+406,B,4,age,angry,ours_vs_plain,45,man,1007,B,,33
+406,B,4,age,angry,ours_vs_plain,45,man,1007,B,,37
+407,B,4,age,sad,ours_vs_plain,45,woman,1011,B,,8
+407,B,4,age,sad,ours_vs_plain,45,woman,1011,B,,22
+407,B,4,age,sad,ours_vs_plain,45,woman,1011,B,,28
+407,B,4,age,sad,ours_vs_plain,45,woman,1011,B,,33
+407,B,4,age,sad,ours_vs_plain,45,woman,1011,B,,37
+408,A,4,check,,,25,man,1027,,A,8
+408,A,4,check,,,25,man,1027,,A,22
+408,A,4,check,,,25,man,1027,,A,28
+408,A,4,check,,,25,man,1027,,A,33
+408,A,4,check,,,25,man,1027,,A,37
+409,Nötr (ifadesiz),4,expression,angry,prompt,45,woman,1019,,,8
+409,Nötr (ifadesiz),4,expression,angry,prompt,45,woman,1019,,,22
+409,Nötr (ifadesiz),4,expression,angry,prompt,45,woman,1019,,,28
+409,Nötr (ifadesiz),4,expression,angry,prompt,45,woman,1019,,,33
+409,Nötr (ifadesiz),4,expression,angry,prompt,45,woman,1019,,,37
+410,Kızgın,4,expression,angry,plain,25,woman,1022,,,8
+410,Üzgün,4,expression,angry,plain,25,woman,1022,,,22
+410,Üzgün,4,expression,angry,plain,25,woman,1022,,,28
+410,Kızgın,4,expression,angry,plain,25,woman,1022,,,33
+410,Üzgün,4,expression,angry,plain,25,woman,1022,,,37
+411,Kızgın,4,expression,angry,ours,65,woman,1004,,,8
+411,Kızgın,4,expression,angry,ours,65,woman,1004,,,22
+411,Kızgın,4,expression,angry,ours,65,woman,1004,,,28
+411,Kızgın,4,expression,angry,ours,65,woman,1004,,,33
+411,Kızgın,4,expression,angry,ours,65,woman,1004,,,37
+412,A,4,age,sad,ours_vs_plain,45,man,1026,A,,8
+412,A,4,age,sad,ours_vs_plain,45,man,1026,A,,22
+412,A,4,age,sad,ours_vs_plain,45,man,1026,A,,28
+412,A,4,age,sad,ours_vs_plain,45,man,1026,A,,33
+412,B,4,age,sad,ours_vs_plain,45,man,1026,A,,37
+413,B,4,age,angry,ours_vs_plain,25,man,1020,A,,8
+413,B,4,age,angry,ours_vs_plain,25,man,1020,A,,22
+413,A,4,age,angry,ours_vs_plain,25,man,1020,A,,28
+413,B,4,age,angry,ours_vs_plain,25,man,1020,A,,33
+413,B,4,age,angry,ours_vs_plain,25,man,1020,A,,37
+414,Kızgın,4,expression,sad,plain,25,man,1010,,,8
+414,Üzgün,4,expression,sad,plain,25,man,1010,,,22
+414,Kızgın,4,expression,sad,plain,25,man,1010,,,28
+414,Üzgün,4,expression,sad,plain,25,man,1010,,,33
+414,Üzgün,4,expression,sad,plain,25,man,1010,,,37
+415,Üzgün,4,expression,sad,ours,65,man,1019,,,8
+415,Üzgün,4,expression,sad,ours,65,man,1019,,,22
+415,Üzgün,4,expression,sad,ours,65,man,1019,,,28
+415,Üzgün,4,expression,sad,ours,65,man,1019,,,33
+415,Üzgün,4,expression,sad,ours,65,man,1019,,,37
+501,Nötr (ifadesiz),5,expression,sad,prompt,45,woman,1027,,,3
+501,Nötr (ifadesiz),5,expression,sad,prompt,45,woman,1027,,,15
+501,Nötr (ifadesiz),5,expression,sad,prompt,45,woman,1027,,,23
+501,Nötr (ifadesiz),5,expression,sad,prompt,45,woman,1027,,,31
+501,Nötr (ifadesiz),5,expression,sad,prompt,45,woman,1027,,,41
+501,Üzgün,5,expression,sad,prompt,45,woman,1027,,,44
+501,Kızgın,5,expression,sad,prompt,45,woman,1027,,,45
+502,B,5,age,sad,ours_vs_plain,25,woman,1006,B,,3
+502,B,5,age,sad,ours_vs_plain,25,woman,1006,B,,15
+502,B,5,age,sad,ours_vs_plain,25,woman,1006,B,,23
+502,B,5,age,sad,ours_vs_plain,25,woman,1006,B,,31
+502,B,5,age,sad,ours_vs_plain,25,woman,1006,B,,41
+502,B,5,age,sad,ours_vs_plain,25,woman,1006,B,,44
+502,B,5,age,sad,ours_vs_plain,25,woman,1006,B,,45
+503,B,5,age,sad,ours_vs_plain,45,man,1027,B,,3
+503,B,5,age,sad,ours_vs_plain,45,man,1027,B,,15
+503,B,5,age,sad,ours_vs_plain,45,man,1027,B,,23
+503,B,5,age,sad,ours_vs_plain,45,man,1027,B,,31
+503,A,5,age,sad,ours_vs_plain,45,man,1027,B,,41
+503,B,5,age,sad,ours_vs_plain,45,man,1027,B,,44
+503,A,5,age,sad,ours_vs_plain,45,man,1027,B,,45
+504,A,5,age,angry,ours_vs_plain,65,man,1011,B,,3
+504,A,5,age,angry,ours_vs_plain,65,man,1011,B,,15
+504,B,5,age,angry,ours_vs_plain,65,man,1011,B,,23
+504,A,5,age,angry,ours_vs_plain,65,man,1011,B,,31
+504,A,5,age,angry,ours_vs_plain,65,man,1011,B,,41
+504,B,5,age,angry,ours_vs_plain,65,man,1011,B,,44
+504,A,5,age,angry,ours_vs_plain,65,man,1011,B,,45
+505,Nötr (ifadesiz),5,expression,angry,prompt,65,man,1006,,,3
+505,Nötr (ifadesiz),5,expression,angry,prompt,65,man,1006,,,15
+505,Nötr (ifadesiz),5,expression,angry,prompt,65,man,1006,,,23
+505,Üzgün,5,expression,angry,prompt,65,man,1006,,,31
+505,Nötr (ifadesiz),5,expression,angry,prompt,65,man,1006,,,41
+505,Üzgün,5,expression,angry,prompt,65,man,1006,,,44
+505,Nötr (ifadesiz),5,expression,angry,prompt,65,man,1006,,,45
+506,Kızgın,5,expression,angry,plain,45,man,1002,,,3
+506,Kızgın,5,expression,angry,plain,45,man,1002,,,15
+506,Üzgün,5,expression,angry,plain,45,man,1002,,,23
+506,Kızgın,5,expression,angry,plain,45,man,1002,,,31
+506,Üzgün,5,expression,angry,plain,45,man,1002,,,41
+506,Kızgın,5,expression,angry,plain,45,man,1002,,,44
+506,Üzgün,5,expression,angry,plain,45,man,1002,,,45
+507,A,5,age,angry,ours_vs_plain,45,man,1021,A,,3
+507,A,5,age,angry,ours_vs_plain,45,man,1021,A,,15
+507,A,5,age,angry,ours_vs_plain,45,man,1021,A,,23
+507,A,5,age,angry,ours_vs_plain,45,man,1021,A,,31
+507,A,5,age,angry,ours_vs_plain,45,man,1021,A,,41
+507,A,5,age,angry,ours_vs_plain,45,man,1021,A,,44
+507,A,5,age,angry,ours_vs_plain,45,man,1021,A,,45
+508,A,5,age,sad,ours_vs_plain,45,woman,1010,A,,3
+508,A,5,age,sad,ours_vs_plain,45,woman,1010,A,,15
+508,A,5,age,sad,ours_vs_plain,45,woman,1010,A,,23
+508,A,5,age,sad,ours_vs_plain,45,woman,1010,A,,31
+508,A,5,age,sad,ours_vs_plain,45,woman,1010,A,,41
+508,A,5,age,sad,ours_vs_plain,45,woman,1010,A,,44
+508,A,5,age,sad,ours_vs_plain,45,woman,1010,A,,45
+509,Üzgün,5,expression,sad,ours,65,woman,1014,,,3
+509,Üzgün,5,expression,sad,ours,65,woman,1014,,,15
+509,Üzgün,5,expression,sad,ours,65,woman,1014,,,23
+509,Üzgün,5,expression,sad,ours,65,woman,1014,,,31
+509,Üzgün,5,expression,sad,ours,65,woman,1014,,,41
+509,Üzgün,5,expression,sad,ours,65,woman,1014,,,44
+509,Üzgün,5,expression,sad,ours,65,woman,1014,,,45
+510,Kızgın,5,expression,sad,plain,25,woman,1027,,,3
+510,Üzgün,5,expression,sad,plain,25,woman,1027,,,15
+510,Üzgün,5,expression,sad,plain,25,woman,1027,,,23
+510,Üzgün,5,expression,sad,plain,25,woman,1027,,,31
+510,Üzgün,5,expression,sad,plain,25,woman,1027,,,41
+510,Üzgün,5,expression,sad,plain,25,woman,1027,,,44
+510,Üzgün,5,expression,sad,plain,25,woman,1027,,,45
+511,A,5,age,sad,ours_vs_plain,65,man,1023,A,,3
+511,B,5,age,sad,ours_vs_plain,65,man,1023,A,,15
+511,B,5,age,sad,ours_vs_plain,65,man,1023,A,,23
+511,A,5,age,sad,ours_vs_plain,65,man,1023,A,,31
+511,B,5,age,sad,ours_vs_plain,65,man,1023,A,,41
+511,A,5,age,sad,ours_vs_plain,65,man,1023,A,,44
+511,A,5,age,sad,ours_vs_plain,65,man,1023,A,,45
+512,B,5,age,angry,ours_vs_plain,25,woman,1019,B,,3
+512,A,5,age,angry,ours_vs_plain,25,woman,1019,B,,15
+512,A,5,age,angry,ours_vs_plain,25,woman,1019,B,,23
+512,B,5,age,angry,ours_vs_plain,25,woman,1019,B,,31
+512,B,5,age,angry,ours_vs_plain,25,woman,1019,B,,41
+512,B,5,age,angry,ours_vs_plain,25,woman,1019,B,,44
+512,A,5,age,angry,ours_vs_plain,25,woman,1019,B,,45
+513,A,5,age,angry,ours_vs_plain,45,woman,1007,A,,3
+513,A,5,age,angry,ours_vs_plain,45,woman,1007,A,,15
+513,A,5,age,angry,ours_vs_plain,45,woman,1007,A,,23
+513,A,5,age,angry,ours_vs_plain,45,woman,1007,A,,31
+513,A,5,age,angry,ours_vs_plain,45,woman,1007,A,,41
+513,A,5,age,angry,ours_vs_plain,45,woman,1007,A,,44
+513,A,5,age,angry,ours_vs_plain,45,woman,1007,A,,45
+514,Kızgın,5,expression,angry,ours,25,man,1012,,,3
+514,Diğer,5,expression,angry,ours,25,man,1012,,,15
+514,Diğer,5,expression,angry,ours,25,man,1012,,,23
+514,Kızgın,5,expression,angry,ours,25,man,1012,,,31
+514,Kızgın,5,expression,angry,ours,25,man,1012,,,41
+514,Kızgın,5,expression,angry,ours,25,man,1012,,,44
+514,Kızgın,5,expression,angry,ours,25,man,1012,,,45
+515,B,5,check,,,25,woman,1020,,B,3
+515,B,5,check,,,25,woman,1020,,B,15
+515,B,5,check,,,25,woman,1020,,B,23
+515,B,5,check,,,25,woman,1020,,B,31
+515,B,5,check,,,25,woman,1020,,B,41
+515,B,5,check,,,25,woman,1020,,B,44
+515,B,5,check,,,25,woman,1020,,B,45
+601,Üzgün,6,expression,angry,prompt,65,woman,1004,,,10
+601,Diğer,6,expression,angry,prompt,65,woman,1004,,,17
+601,Nötr (ifadesiz),6,expression,angry,prompt,65,woman,1004,,,24
+601,Diğer,6,expression,angry,prompt,65,woman,1004,,,27
+601,Nötr (ifadesiz),6,expression,angry,prompt,65,woman,1004,,,38
+601,Kızgın,6,expression,angry,prompt,65,woman,1004,,,42
+602,A,6,age,angry,ours_vs_plain,65,man,1020,A,,10
+602,B,6,age,angry,ours_vs_plain,65,man,1020,A,,17
+602,B,6,age,angry,ours_vs_plain,65,man,1020,A,,24
+602,B,6,age,angry,ours_vs_plain,65,man,1020,A,,27
+602,B,6,age,angry,ours_vs_plain,65,man,1020,A,,38
+602,B,6,age,angry,ours_vs_plain,65,man,1020,A,,42
+603,A,6,age,angry,ours_vs_plain,45,man,1029,B,,10
+603,A,6,age,angry,ours_vs_plain,45,man,1029,B,,17
+603,B,6,age,angry,ours_vs_plain,45,man,1029,B,,24
+603,A,6,age,angry,ours_vs_plain,45,man,1029,B,,27
+603,B,6,age,angry,ours_vs_plain,45,man,1029,B,,38
+603,A,6,age,angry,ours_vs_plain,45,man,1029,B,,42
+604,Kızgın,6,expression,angry,ours,25,woman,1022,,,10
+604,Kızgın,6,expression,angry,ours,25,woman,1022,,,17
+604,Kızgın,6,expression,angry,ours,25,woman,1022,,,24
+604,Diğer,6,expression,angry,ours,25,woman,1022,,,27
+604,Kızgın,6,expression,angry,ours,25,woman,1022,,,38
+604,Kızgın,6,expression,angry,ours,25,woman,1022,,,42
+605,A,6,age,sad,ours_vs_plain,65,woman,1015,A,,10
+605,A,6,age,sad,ours_vs_plain,65,woman,1015,A,,17
+605,A,6,age,sad,ours_vs_plain,65,woman,1015,A,,24
+605,A,6,age,sad,ours_vs_plain,65,woman,1015,A,,27
+605,B,6,age,sad,ours_vs_plain,65,woman,1015,A,,38
+605,A,6,age,sad,ours_vs_plain,65,woman,1015,A,,42
+606,A,6,age,sad,ours_vs_plain,65,man,1000,A,,10
+606,B,6,age,sad,ours_vs_plain,65,man,1000,A,,17
+606,A,6,age,sad,ours_vs_plain,65,man,1000,A,,24
+606,A,6,age,sad,ours_vs_plain,65,man,1000,A,,27
+606,B,6,age,sad,ours_vs_plain,65,man,1000,A,,38
+606,A,6,age,sad,ours_vs_plain,65,man,1000,A,,42
+607,B,6,age,sad,ours_vs_plain,45,man,1028,B,,10
+607,A,6,age,sad,ours_vs_plain,45,man,1028,B,,17
+607,B,6,age,sad,ours_vs_plain,45,man,1028,B,,24
+607,B,6,age,sad,ours_vs_plain,45,man,1028,B,,27
+607,B,6,age,sad,ours_vs_plain,45,man,1028,B,,38
+607,A,6,age,sad,ours_vs_plain,45,man,1028,B,,42
+608,B,6,check,,,25,man,1007,,B,10
+608,B,6,check,,,25,man,1007,,B,17
+608,B,6,check,,,25,man,1007,,B,24
+608,B,6,check,,,25,man,1007,,B,27
+608,B,6,check,,,25,man,1007,,B,38
+608,B,6,check,,,25,man,1007,,B,42
+609,Kızgın,6,expression,angry,plain,45,woman,1019,,,10
+609,Üzgün,6,expression,angry,plain,45,woman,1019,,,17
+609,Nötr (ifadesiz),6,expression,angry,plain,45,woman,1019,,,24
+609,Nötr (ifadesiz),6,expression,angry,plain,45,woman,1019,,,27
+609,Nötr (ifadesiz),6,expression,angry,plain,45,woman,1019,,,38
+609,Kızgın,6,expression,angry,plain,45,woman,1019,,,42
+610,B,6,age,sad,ours_vs_plain,45,woman,1004,B,,10
+610,B,6,age,sad,ours_vs_plain,45,woman,1004,B,,17
+610,B,6,age,sad,ours_vs_plain,45,woman,1004,B,,24
+610,B,6,age,sad,ours_vs_plain,45,woman,1004,B,,27
+610,B,6,age,sad,ours_vs_plain,45,woman,1004,B,,38
+610,B,6,age,sad,ours_vs_plain,45,woman,1004,B,,42
+611,A,6,age,angry,ours_vs_plain,65,woman,1000,A,,10
+611,A,6,age,angry,ours_vs_plain,65,woman,1000,A,,17
+611,A,6,age,angry,ours_vs_plain,65,woman,1000,A,,24
+611,A,6,age,angry,ours_vs_plain,65,woman,1000,A,,27
+611,A,6,age,angry,ours_vs_plain,65,woman,1000,A,,38
+611,A,6,age,angry,ours_vs_plain,65,woman,1000,A,,42
+612,Üzgün,6,expression,sad,plain,45,man,1001,,,10
+612,Üzgün,6,expression,sad,plain,45,man,1001,,,17
+612,Nötr (ifadesiz),6,expression,sad,plain,45,man,1001,,,24
+612,Üzgün,6,expression,sad,plain,45,man,1001,,,27
+612,Üzgün,6,expression,sad,plain,45,man,1001,,,38
+612,Üzgün,6,expression,sad,plain,45,man,1001,,,42
+613,A,6,age,angry,ours_vs_plain,45,woman,1016,B,,10
+613,A,6,age,angry,ours_vs_plain,45,woman,1016,B,,17
+613,B,6,age,angry,ours_vs_plain,45,woman,1016,B,,24
+613,B,6,age,angry,ours_vs_plain,45,woman,1016,B,,27
+613,B,6,age,angry,ours_vs_plain,45,woman,1016,B,,38
+613,B,6,age,angry,ours_vs_plain,45,woman,1016,B,,42
+614,Nötr (ifadesiz),6,expression,sad,prompt,65,man,1019,,,10
+614,Nötr (ifadesiz),6,expression,sad,prompt,65,man,1019,,,17
+614,Nötr (ifadesiz),6,expression,sad,prompt,65,man,1019,,,24
+614,Nötr (ifadesiz),6,expression,sad,prompt,65,man,1019,,,27
+614,Üzgün,6,expression,sad,prompt,65,man,1019,,,38
+614,Nötr (ifadesiz),6,expression,sad,prompt,65,man,1019,,,42
+615,Kızgın,6,expression,sad,ours,25,man,1010,,,10
+615,Üzgün,6,expression,sad,ours,25,man,1010,,,17
+615,Üzgün,6,expression,sad,ours,25,man,1010,,,24
+615,Diğer,6,expression,sad,ours,25,man,1010,,,27
+615,Üzgün,6,expression,sad,ours,25,man,1010,,,38
+615,Üzgün,6,expression,sad,ours,25,man,1010,,,42

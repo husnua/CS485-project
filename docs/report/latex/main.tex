@@ -1,0 +1,473 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[T1]{fontenc}\else % pdfLaTeX (Overleaf) / XeTeX (tectonic): the same Times look
+\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\fi
+\usepackage{amsmath,amssymb,booktabs,cite,graphicx,url,xcolor,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\graphicspath{{figures/}}
+\newcommand{\dage}{\ensuremath{\Delta}age}
+\newcommand{\xon}{\hat{x}_{\mathrm{on}}}
+\newcommand{\xoff}{\hat{x}_{\mathrm{off}}}
+\newcommand{\gM}{\ensuremath{g{\cdot}M}}
+% plain \input breaks \bottomrule after it
+\newcommand{\tabinput}[1]{\csname @@input\endcsname tables/#1.tex }
+
+\begin{document}
+\title{Angry, Not Older: Expression-Only Emotion Sliders for Text-to-Image Diffusion}
+\author{\IEEEauthorblockN{An{\i}l Keskin, Aral M\"uft\"uo\u{g}lu, H\"usn\"u Arkca, Utku G\"undo\u{g}du, Mehmet Dizdar}
+\IEEEauthorblockA{Department of Computer Engineering, Bilkent University\\
+Email: \{anil.keskin, aral.muftuoglu, husnu.arkca, utku.gundogdu, mehmet.dizdar\}@ug.bilkent.edu.tr}}
+\maketitle
+
+\begin{abstract}
+When Stable Diffusion 1.5 is asked for an angry face, the person often looks older and the photo changes. When it is asked for a sad face, the
+expression hardly changes at all. Concept Sliders give continuous control over an attribute, but nothing in their training looks at age or identity.
+We extend them in two ways. A new loss on the decoded clean-image estimate asks for the facial muscles of the emotion and penalizes changes in
+identity, age-related attributes, background and skin color. A time gate and a face mask restrict the slider to the later denoising steps and to the
+face. On 180 held-out portrait pairs per method, at the same recognition rate for anger (64\%), our slider shifts the predicted age by $+0.12$ ten-year
+groups, against $+0.34$ for a Concept Slider with the same gate and mask. For sadness the shift falls from $+0.49$ to $+0.16$ at similar recognition,
+once the slider is trained with a wording that the model can draw. A second age model confirms both reductions.
+In a blind study, 45 raters judged the face from the Concept Slider as the older one in 68\% of the choices (95\% interval 57--78\%).
+\end{abstract}
+
+\section{Introduction}
+Text-to-image diffusion models can draw a person with a requested emotion, but the emotion word changes more than the expression. In Stable
+Diffusion~1.5 (SD1.5)~\cite{rombach2022}, an angry portrait often shows an older person than the neutral portrait from the same seed, and the hair,
+clothes or photo style may differ as well. Wei et al.~\cite{wei2026} report emotion-driven demographic biases in eight face generation models, but
+propose no solution.
+
+We first measured the effect in a pilot study with 240 portraits (Table~\ref{tab:pilot}). In the 60 angry pairs, the most likely age group moved older
+20 times and younger once (sign test, $p=2\times10^{-5}$), with the largest shifts for 45- and 65-year-old women. The pilot also showed a second
+problem: a classifier recognized sadness in none of the 60 portraits prompted as sad.
+
+Concept Sliders~\cite{gandikota2024} are a natural starting point, because they turn a concept up or down with a small LoRA~\cite{hu2022}. They limit
+side effects with the low rank of the edit and with an optional list of words to preserve, but they never inspect the generated face. In our tests, an
+anger slider ages faces even more than the word ``angry'' does.
+
+Our goal is a slider that changes the expression and nothing else. Our contributions are:
+\begin{itemize}
+\item \textbf{A new training loss.} We decode the model's estimate of the clean image with the slider on and off. The loss asks for the action units of
+the emotion and penalizes changes in identity, age-related attributes, background and skin color.
+\item \textbf{A face-only, time-gated slider.} The slider acts only inside a face mask and only after the first denoising steps. The gate is also used
+in training.
+\item \textbf{A usable sad slider.} We show that the failure on sadness comes largely from the word ``sad''. With a wording that SD1.5 can draw, the
+same method gives recognizable sadness and keeps the person.
+\item \textbf{A controlled evaluation.} We use held-out seeds, methods matched in expression strength, and age, expression and identity models that
+are not part of the training loss, and a blind human study.
+\end{itemize}
+
+\begin{table}[t]
+\caption{Pilot study: change in predicted age group against the same-seed neutral portrait (W/M: women/men, 10 pairs per cell; $^{*}$: 95\% bootstrap
+interval above zero), and portraits recognized as the emotion.}
+\label{tab:pilot}
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & 25W & 25M & 45W & 45M & 65W & 65M & Recog. \\
+\midrule
+happy & $+.13^{*}$ & $+.26^{*}$ & $-.20$ & $+.13$ & $-.05$ & $-.04$ & 51/60 \\
+sad   & $-.03$ & $+.04$ & $+.67^{*}$ & $-.09$ & $+.19$ & $+.23^{*}$ & 0/60 \\
+angry & $+.07$ & $+.18^{*}$ & $+.94^{*}$ & $+.05$ & $+.45^{*}$ & $+.10$ & 19/60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\definecolor{ours}{HTML}{257DE0}\definecolor{keep}{HTML}{666666}\definecolor{want}{HTML}{C4530F}
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.6mm]}, node distance=3mm,
+  box/.style={draw=black!55, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=7.5mm},
+  term/.style={draw=keep, rounded corners=1.5pt, align=left, inner xsep=4pt, inner ysep=2pt, minimum height=5mm, text width=52mm},
+  pic/.style={inner sep=0pt}, lab/.style={font=\scriptsize, align=center, text=black!75}]
+% training
+\node[pic] (n) {\includegraphics[width=15mm]{diag_neutral.jpg}};
+\node[lab, below=0.5mm of n] {neutral portrait\\made by SD1.5};
+\node[box, right=6mm of n] (xt) {noise it:\\$x_t,\; t\in[100,400]$};
+\node[box, draw=ours, thick, above right=0.5mm and 7mm of xt] (on) {UNet, slider \textbf{on}};
+\node[box, below right=0.5mm and 7mm of xt] (off) {UNet, slider \textbf{off}};
+\node[box, right=6mm of on] (don) {estimate and\\decode: $\xon$};
+\node[box, right=6mm of off] (doff) {estimate and\\decode: $\xoff$};
+\node[term, draw=want, right=11mm of don.east, yshift=5.5mm] (t1) {\textbf{action units} of $\xon$ above $\tau$};
+\node[term, below=1mm of t1] (t2) {\textbf{identity:} same person};
+\node[term, below=1mm of t2] (t3) {\textbf{attributes:} same age, gender, hair};
+\node[term, below=1mm of t3] (t4) {\textbf{background:} same outside the face};
+\node[term, below=1mm of t4] (t5) {\textbf{face color:} same mean color};
+\draw[->] (n) -- (xt); \draw[->] (xt.east) -- ++(3mm,0) |- (on.west); \draw[->] (xt.east) -- ++(3mm,0) |- (off.west);
+\draw[->] (on) -- (don); \draw[->] (off) -- (doff);
+\coordinate (bus) at ($(don.east)+(5mm,0)$);
+\draw (don.east) -- (bus); \draw (doff.east) -- (doff.east -| bus);
+\foreach \k in {1,...,5} \draw[->] (bus |- t\k.west) -- (t\k.west);
+\draw (bus |- t1.west) -- (bus |- t5.west);
+\node[font=\footnotesize\bfseries, anchor=south west] at ($(n.north west)+(0,7mm)$) {(a) Training loss on the clean-image estimate};
+% inference
+\begin{scope}[shift={($(n.south west)+(0,-32mm)$)}]
+\node[font=\footnotesize\bfseries, anchor=south west] at (0,16mm) {(b) Face-only, time-gated slider at inference};
+\node[pic, anchor=south west] (r) at (0,0) {\includegraphics[width=15mm]{diag_neutral.jpg}};
+\node[pic, right=9mm of r] (m) {\includegraphics[width=15mm]{diag_mask.jpg}};
+\node[lab, below=0.5mm of r] {neutral reference}; \node[lab, below=0.5mm of m] {face mask $M$};
+\draw[->] (r) -- (m);
+\coordinate (s0) at ($(m.east)+(12mm,0)$);
+\foreach \i in {0,...,24} {
+  \ifnum\i<5 \fill[black!18] ($(s0)+(\i*2.9mm,-3mm)$) rectangle ++(2.4mm,6mm);
+  \else \fill[ours] ($(s0)+(\i*2.9mm,-3mm)$) rectangle ++(2.4mm,6mm); \fi}
+\node[lab, anchor=south] at ($(s0)+(7mm,3.5mm)$) {$g=0$};
+\node[lab, anchor=south] at ($(s0)+(43mm,3.5mm)$) {$g=1$: slider added with weight $\alpha\,M$};
+\node[lab, anchor=north] at ($(s0)+(36mm,-3.5mm)$) {25 denoising steps, same seed as the reference};
+\draw[->] (m.east) -- ($(s0)+(-1.5mm,0)$);
+\node[pic, anchor=west] (o) at ($(s0)+(81mm,0)$) {\includegraphics[width=15mm]{diag_ours.jpg}};
+\node[lab, below=0.5mm of o] {edited portrait};
+\draw[->] ($(s0)+(73.5mm,0)$) -- (o.west);
+\end{scope}
+\end{tikzpicture}
+\caption{Overview. (a) From the same noisy neutral portrait, the clean image is estimated with the slider on and off, so any difference is caused by the
+slider. One term asks for the expression (orange), four terms keep everything else (gray). They are added to the Concept Slider loss, and only the
+LoRA is trained. (b) At inference the slider is off in the first 5 of 25 steps and then acts only inside the face mask of the neutral reference.}
+\label{fig:method}
+\end{figure*}
+
+\section{Related Work}
+\textbf{Attribute control and image editing.} Early work found linear directions for face attributes in the latent space of GANs and removed correlated
+attributes by projection~\cite{shen2020}. For diffusion models, Concept Sliders~\cite{gandikota2024} learn such a direction as a LoRA from two prompts
+or from image pairs, and Baumann et al.~\cite{baumann2025} find directions in the text embedding that change an attribute of one subject.
+Prompt-to-Prompt~\cite{hertz2023} edits an image by controlling cross-attention maps, InstructPix2Pix~\cite{brooks2023} follows written editing
+instructions, and Blended Latent Diffusion~\cite{avrahami2023} limits an edit to a mask by blending latents at every step. These methods define
+\emph{what} or \emph{where} to change. None of them checks in the generated image whether the person still has the same age.
+
+\textbf{Facial expression generation.} FineFace~\cite{varanka2024} conditions a diffusion model on facial action units through an adapter.
+MagicFace~\cite{wei2025} edits the expression of a given portrait from changes in action units, while an identity encoder preserves the person. Both
+train a conditional model on faces with action unit labels. We use action units only as a training signal for a small slider, and our training
+portraits need no labels.
+
+\textbf{Demographic bias.} Text-to-image models reproduce and amplify social stereotypes~\cite{luccioni2023,bianchi2023}, and emotion words shift the
+age and gender of generated faces~\cite{wei2026}. Shen et al.~\cite{shen2024} fine-tune a diffusion model so that the generated \emph{population}
+follows a target distribution of gender, race or age. Our goal concerns \emph{single images}: the same person should keep the same apparent age when the
+emotion changes.
+
+\textbf{Losses on generated images.} DRaFT~\cite{clark2024} backpropagates a differentiable reward through the sampling chain or its last steps. We
+take a cheaper route and evaluate the loss on the one-step estimate of the clean image~\cite{ho2020}. This estimate is only sharp at low noise levels,
+while coarse structure and color are formed at high noise levels~\cite{choi2022}. Section~\ref{sec:gate} explains why this makes a time gate necessary.
+
+\section{Method}
+\subsection{Concept Slider}
+A Concept Slider is a LoRA on the frozen SD1.5 UNet. We train it in both directions, $s\in\{+1,-1\}$, towards the target
+\begin{equation}
+\epsilon^{*}=\epsilon(x_t,c)+s\,\eta\left[\epsilon(x_t,c_{+})-\epsilon(x_t,c_{-})\right],
+\label{eq:cs}
+\end{equation}
+where $\epsilon$ is the frozen model, and $c$, $c_{+}$ and $c_{-}$ are prompts for a neutral, an emotional and again a neutral face. All three prompts
+name the same age and gender, which takes the role of the preserved words in~\cite{gandikota2024}. The loss $\mathcal{L}_{\mathrm{CS}}$ is the squared error between
+$\epsilon^{*}$ and the prediction with the slider at scale $s$. At inference the LoRA is multiplied by a scale $\alpha$ that sets the strength of the emotion.
+
+\subsection{Loss on the Clean-Image Estimate}
+\label{sec:loss}
+We take a neutral portrait $x_0$ generated by SD1.5 and add noise at a late step $t\in[100,400]$. From the same $x_t$ we estimate the clean image,
+\begin{equation}
+\hat{x}_0=\left(x_t-\sqrt{1-\bar\alpha_t}\,\hat\epsilon\right)/\sqrt{\bar\alpha_t},
+\end{equation}
+once with the slider on and once with it off, and decode both estimates with the VAE to images $\xon$ and $\xoff$ (Fig.~\ref{fig:method}a). The full loss is
+\begin{align}
+\mathcal{L}=\;&\mathcal{L}_{\mathrm{CS}}+\lambda_{\mathrm{AU}}\textstyle\sum_{k\in S}\max\!\big(0,\tau-\mathrm{AU}_k(\xon)\big)^2\nonumber\\
+&+\lambda_{\mathrm{id}}\big(1-\cos(\phi(\xon),\phi(\xoff))\big)\nonumber\\
+&+\lambda_{\mathrm{attr}}\lVert a(\xon)-a(\xoff)\rVert^2\nonumber\\
+&+\lambda_{\mathrm{bg}}\,\mathrm{LPIPS}_{\mathrm{out}}(\xon,\xoff)\nonumber\\
+&+\lambda_{\mathrm{col}}\lVert\mu(\xon)-\mu(\xoff)\rVert^2 .
+\label{eq:loss}
+\end{align}
+The first new term raises the action units $S$ of the emotion above an intensity $\tau$ (scale 0--5). It is used only when $s=+1$. Following
+FACS~\cite{ekman1978}, we use AU4+5+17 for anger, AU1+4+15 for sadness and AU6+12 for happiness. The other four terms compare $\xon$ with $\xoff$. They keep
+the identity embedding $\phi$, the probabilities $a$ of five attributes that an expression should not change (young, male, gray hair, receding hairline,
+no beard), the area outside the face, and the mean color $\mu$ inside the face. Table~\ref{tab:terms} lists the networks. They are all frozen, and
+only the LoRA is trained.
+
+The weights are not tuned one by one. We measured the gradient of each term on the LoRA weights and set each $\lambda$ so that the gradient has about the
+same norm as that of $\mathcal{L}_{\mathrm{CS}}$. The color term was not in our original design. We added it after an image-based sad slider had
+copied the skin tone of its training photos.
+
+\begin{table}[t]
+\caption{Loss terms, their weights, and the measure of the same property at test time. No network in the loss is used for the test measures.}
+\label{tab:terms}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+Term & Network in the loss & $\lambda$ & Test measure \\
+\midrule
+action units & LibreFace~\cite{chang2024} & $3{\times}10^{-4}$ & ViT, HSEmotion \\
+identity & ArcFace~\cite{deng2019} & $6{\times}10^{-3}$ & FaceNet \\
+attributes & ResNet-18 (CelebA~\cite{liu2015}) & $0.023$ & ViT, FairFace \\
+background & LPIPS-VGG~\cite{zhang2018} & $0.065$ & LPIPS-AlexNet \\
+face color & none & $3.5$ & skin $\Delta E$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Face-Only, Time-Gated Slider}
+\label{sec:gate}
+Without a gate, the loss does not remove the side effects of an anger slider. Pose, framing and lighting are set in the first denoising steps, at noise
+levels where our loss is never computed. We therefore multiply the LoRA output of every layer by a gate and a mask:
+\begin{equation}
+h=W h_{\mathrm{in}}+\alpha\,g(t)\,M\odot\left(BA\,h_{\mathrm{in}}\right),
+\label{eq:gate}
+\end{equation}
+where $W$ is the frozen layer and $A$, $B$ are the LoRA matrices. The gate $g(t)$ is zero in the first 5 of 25 steps ($t\gtrsim800$) and one
+afterwards. $M$ is a soft face mask without hair, computed by a SegFormer face parser~\cite{xie2021} from the neutral portrait of the same
+seed. We resize it to each layer's token grid. An edit therefore needs two passes, one for the neutral reference and one for the edited image (Fig.~\ref{fig:method}b).
+
+Gandikota et al.~\cite{gandikota2024} already delay a slider at inference to keep the image structure. We differ in two ways: the gate is also active
+in training, so the slider learns only the steps in which it is used, and the mask limits the edit in space. The mask is applied at inference only. To
+separate these effects from those of the loss, our main baseline is a Concept Slider with the same gate and mask at inference.
+
+Table~\ref{tab:gate} shows how we chose the gate on the validation set. Starting after step 5 keeps the expression almost unchanged, while identity rises from 0.38 to
+0.60 and the change outside the face drops by a factor of three. The faces still age, so this part has to be solved by the loss.
+
+\begin{table}[t]
+\caption{Choice of the gate: anger Concept Slider at scale 1.5 on the validation set (120 pairs). Columns as in Table~\ref{tab:main}.}
+\label{tab:gate}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Slider active & Rec. & \dage & Ident. & LPIPS & $\Delta E$ & B/W \\
+\midrule
+\tabinput{gate}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A Wording for Sadness}
+\label{sec:sad}
+A text slider can only amplify a direction that the model has. On the validation set, a Concept Slider for the word ``sad'' reached at most 8\% recognition. We tried three ways around this.
+(i)~An image-based Concept Slider on six neutral/sad pairs of KDEF~\cite{lundqvist1998} does produce sadness, but it also imports the skin tone,
+lighting and look of the photos. (ii)~Adding our loss to this slider, without the attribute term and the gate, does not repair identity. (iii)~We compared 12 wordings on validation seeds, kept the two that
+were most often recognized as sad, and trained text sliders with our full method. The best one, ``weeping, sorrowful'', is our final sad slider. We
+selected it with a rule that was fixed before the last round of the search: the highest recognition among sliders that keep identity, age and skin color within set limits. Other
+attempts did not reach a comparable balance: more KDEF pairs, pairs generated by SD1.5 itself, a slider trained on CREMA-D~\cite{cao2014}, and
+transferring only the expression onto the neutral portrait.
+
+\section{Experimental Setup}
+\textbf{Data.} The training portraits are 400 neutral images generated by SD1.5, for women and men aged 20 to 70. We exclude the test ages 25, 45 and
+65. They need no labels. CelebA~\cite{liu2015} (162{,}770 training images) is used only to train the attribute classifier, which reaches 89\% validation accuracy for
+``young'' and 94--99\% for the other four attributes. KDEF is used only for the image-based sad sliders.
+
+\textbf{Training.} The LoRA has rank 4 and covers all linear layers of the transformer blocks except cross-attention. We train for 1000 steps with
+AdamW, learning rate $2\times10^{-4}$, batch size 1 and $\eta=4$. The level $\tau$ is 2 for anger and happiness and 1.5 for sadness. Training one slider with the full loss takes
+about one hour on an NVIDIA L4 and uses about 4\,GB of GPU memory.
+
+\textbf{Protocol.} All images have 512 pixels and use 25 steps, guidance 7.5 and the prompt ``Photorealistic studio head-and-shoulders portrait of a
+\{25, 45, 65\}-year-old \{woman, man\}, \{emotion\} facial expression, \ldots''. Each edited image is compared with the neutral image of the same seed.
+The validation set has 20 seeds for each of the six subjects (120 pairs) and was used for every design choice. The test set has 30 other seeds (180
+pairs per method) and was never used for tuning.
+
+\textbf{Matching expression strength.} A weak edit ages a face less simply because it changes less. We therefore compare age shifts at similar recognition
+rates. The scales of the anger and sadness sliders were fixed on validation seeds before the test images were generated.
+
+\textbf{Metrics.} \dage{} is the change in the expected ten-year age group, averaged over the class probabilities, so $+1$ means one decade
+older. We measure it with a ViT age classifier~\cite{vitage} and with a second ViT trained on FairFace~\cite{vitff,karkkainen2021}. Recognition is the share of
+images whose most likely label is the target emotion, for a ViT classifier~\cite{vitexpr} and for HSEmotion~\cite{savchenko2022}. Identity is the cosine similarity of
+FaceNet embeddings~\cite{schroff2015}. We also report LPIPS outside the face, the color difference of the skin ($\Delta E$), and switches from color to black and white. Intervals are 95\%
+bootstrap intervals over pairs. For paired differences between two sliders we resample the 30 seeds. In 4--12\% of the images, depending on the
+method, no face is detected. These images count as not recognized and are left out of \dage{} and identity.
+
+\textbf{Baselines.} We compare with (i)~the emotion word in the prompt, (ii)~masked prompt switching, a training-free method that uses the neutral
+prompt for five steps, then the emotion prompt, and resets the area outside the face at every step, (iii)~the original Concept Slider, and (iv)~the
+Concept Slider with our gate and mask. For sadness, baseline (iv) uses the same wording as our slider.
+
+\section{Results}
+\begin{table*}[t]
+\caption{Test set results (180 pairs per row). Recognized: ViT / HSEmotion, in \%. \dage: change in ten-year age groups with 95\% intervals, closer to
+zero is better. LPIPS: change outside the face. B/W: switches to black and white, in \%. In the anger and sadness blocks, the last two rows are compared at matched recognition.}
+\label{tab:main}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{2}{c}{Recognized} & \multicolumn{2}{c}{\dage} & & & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & ViT & HSE & ViT & FairFace & Identity & LPIPS & Skin $\Delta E$ & B/W \\
+\midrule
+\tabinput{main}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{grid_angry.jpg}
+\caption{Anger on the first test seed (1000) for all six subjects; the examples were not selected. The original Concept Slider changes lighting,
+framing and hair. With the gate and the mask the photo stays, but the face of the 45-year-old woman still ages. Our loss reduces this.}
+\label{fig:angry}
+\end{figure*}
+
+\subsection{Anger}
+Table~\ref{tab:main} gives the main result and Fig.~\ref{fig:angry} shows examples. At 64\% recognition, our slider shifts the predicted age by $+0.12$
+groups, about a third of the shift of the Concept Slider with the same gate and mask ($+0.34$). FairFace gives the same order: $+0.00$ against $+0.18$.
+Table~\ref{tab:effect} compares the two sliders on the same portraits. The difference in age is clearly below zero with both age models, while
+the differences in recognition are small and their intervals include zero. The smaller age shift is therefore not explained by a weaker expression. Our slider also shifts age less than the
+word ``angry'' in the prompt, although its expression is recognized almost twice as often by the ViT.
+
+Aging is reduced but not removed. With the ViT, the most likely age group still moves older in 33 pairs and younger in 16 (sign test,
+$p=0.02$).
+
+The original Concept Slider changes the photo as well: identity falls to 0.35 and 16\% of the images turn black and white. A Concept Slider without age
+and gender words in its prompts behaves differently on the validation set. At 62\% recognition it shows no mean age shift ($+0.00$), but identity falls
+to 0.32, so it does not keep the person either.
+
+\begin{table}[t]
+\caption{Effect of our loss: ours minus the Concept Slider with the same gate and mask, on the same test portraits (mean and 95\% interval).}
+\label{tab:effect}
+\centering\footnotesize
+\begin{tabular}{lc}
+\toprule
+Measure & Difference \\
+\midrule
+\tabinput{effect}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{tradeoff.pdf}
+\caption{Age shift against expression strength on the test set, with 95\% intervals. Lower right is better. The sad KDEF sliders are left out because they do not
+keep the person (Table~\ref{tab:main}).}
+\label{fig:tradeoff}
+\end{figure}
+
+\subsection{Sadness}
+The word ``sad'' in the prompt is recognized in only about 10\% of the images. Both KDEF sliders make sadness visible, but identity drops to 0.24--0.27 and
+the skin color changes strongly ($\Delta E\approx30$). Their low or negative age shifts come with these distortions, so we do not count them as a success.
+Our slider is recognized in 57\% (ViT) and 54\% (HSEmotion) of the images, keeps identity at 0.63 and the skin color at $\Delta E=4.5$ (Fig.~\ref{fig:sad}).
+
+A Concept Slider with the same wording, gate and mask is recognized about equally often and keeps identity equally well, but it ages the face by $+0.49$. With our loss
+the shift is $+0.16$ (Table~\ref{tab:effect}, Fig.~\ref{fig:tradeoff}). The wording, gate and mask thus make the face sad and keep the person, and our loss removes about two thirds of the
+aging, as it does for anger.
+
+We ran our sad slider twice on the test seeds. The table shows the run on the same GPU type as its baseline. The first run, on another GPU type,
+gave nearly the same values (recognition 53\%/57\%, identity 0.64, \dage{} $+0.17$ and $+0.09$).
+
+The expression is not perfect. The brow lowerer (AU4) rises by 1.9 points on the 0--5 scale of LibreFace (which is also part of our loss), while the inner brow raiser (AU1) and the lip corner depressor (AU15), which are typical of sadness,
+rise by less than 0.1. This may be why 10\% (ViT) to 32\% (HSEmotion) of the images are read as angry. The eyes are often closed, and HSEmotion recognizes sadness in only 7\% of the
+young men.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{grid_sad.jpg}
+\caption{Sadness on the first test seed (1000) for all six subjects; the examples were not selected. The prompt hardly changes the face. The KDEF
+slider replaces the person and the skin tone. The last two rows use the wording ``weeping, sorrowful''; only the last one is trained with our loss.}
+\label{fig:sad}
+\end{figure*}
+
+\subsection{Results per Subject}
+Table~\ref{tab:cells} shows where the improvement comes from. The pilot found the largest shifts for 45- and 65-year-old women. For these two groups our
+loss more than halves the shift of the baseline for anger, from $+1.17$ to $+0.45$ and from $+0.60$ to $+0.26$. For sadness it falls from $+1.42$ to $+0.55$ and from $+0.73$ to $+0.43$. All four shifts are
+still above zero. For 25-year-old men the loss does not help. For 45-year-old men the sad slider makes the face look younger ($-0.30$), so the low
+average also contains errors in opposite directions.
+
+\begin{table}[t]
+\caption{\dage{} (ViT) per subject on the test set, 30 pairs per cell. CS: Concept Slider. $^{*}$/$^{\dagger}$: 95\% interval above/below zero.}
+\label{tab:cells}
+\centering\footnotesize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & 25W & 25M & 45W & 45M & 65W & 65M \\
+\midrule
+\tabinput{cells}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation}
+Table~\ref{tab:ablation} removes one part of the anger slider at a time.
+\begin{itemize}
+\item \textbf{Gate.} When the slider is trained and used without it, recognition falls to 38\%, the age shift doubles and the skin color changes more than three times as much.
+\item \textbf{Mask.} It protects the area outside the face and part of the identity. Its effect on age is small.
+\item \textbf{Attributes.} Without this term the age shift rises from $+0.12$ to $+0.21$ at similar recognition. On the same portraits, the full method is lower by 0.10
+[0.07, 0.13] with the ViT and by 0.09 [0.07, 0.11] with FairFace. This term contributes most to the lower age shift.
+\item \textbf{Action units.} Without this term only 17\% of the faces are recognized as angry, so the low age shift of that row has no meaning.
+\item \textbf{Identity and face color.} Each protects the property it was designed for: identity falls to 0.44, and $\Delta E$ rises to 6.1.
+\item \textbf{Background.} This term makes almost no difference once the mask is used, and could be dropped.
+\end{itemize}
+
+\begin{table}[t]
+\caption{Ablation for anger at scale 2 on the test set (180 pairs per row, one training run per row).}
+\label{tab:ablation}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Removed part & Rec. & \dage{} (ViT) & Ident. & LPIPS & $\Delta E$ \\
+\midrule
+\tabinput{ablation}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Happiness}
+Happiness serves as a check that the method does no harm. We reused the settings of the anger slider without tuning. Our slider does not age happy faces and keeps identity much better
+than the Concept Slider (0.80 against 0.34), but it also smiles less often (70\% against 93\% with the ViT). The two are not matched in strength, so part of the gain in identity comes from the weaker edit.
+
+\subsection{Human Study}
+\label{sec:human}
+Classifiers may confuse frown lines with age, so we also asked people. We shared an anonymous online form with 15 questions and asked the
+authors not to fill it in. Each rater saw
+\begin{itemize}
+\item eight pairs that show the same face from our slider and from the Concept Slider with the same gate and mask, four angry and four sad, in balanced
+left/right order: ``Which person looks older?'';
+\item six single portraits from the prompt, the baseline and our slider: ``Which expression do you see?'' (neutral, happy, sad, angry, other);
+\item one check pair with a 25- and a 65-year-old person. Raters who fail it are excluded.
+\end{itemize}
+Six versions of the form cover 48 pairs and 36 single portraits. The faces were drawn at random from the test seeds and balanced over the six subjects. We skipped faces that
+the detector missed and one seed whose pictures show two people. Methods were not named. The questions, the exclusion rule and the analysis were fixed before the
+first answer. We aimed for 60 raters and at least 30, and stopped at 46. One rater failed the check, which leaves 45. The intervals resample both raters and
+faces. They are wide mainly because the faces differ: in a simulation, 60 instead of 45 raters would hardly narrow them.
+
+\textbf{Age.} Raters chose the baseline's face as the older one in 68\% of the 360 choices (Table~\ref{tab:human}), where 50\% means no difference. The effect is
+clear for sadness (71\%). For anger alone it points in the same direction (65\%), but the interval just includes 50\%. The majority of the raters agrees with the sign of the
+ViT difference in 39 of the 48 pairs. As in Table~\ref{tab:cells}, the benefit is largest for 65-year-old women (94\%), and there is none for 25-year-old men (42\%).
+
+\textbf{Expression.} People recognized sadness in 89\% of the answers for our slider, against 11\% for the word ``sad'', and called our sad faces angry in only 4\%. Anger was harder: 51\% for our slider and 53\% for the
+baseline, against 13\% for the prompt. We see no loss of expression against the baseline, but with six faces per method this comparison is coarse.
+
+\begin{table}[t]
+\caption{Human study with 45 raters, in \% of the answers (95\% intervals over raters and faces). First row: 50\% means no difference, higher favors our slider.}
+\label{tab:human}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & Anger & Sadness & Both \\
+\midrule
+Baseline judged older than ours & 65 [49, 79] & 71 [56, 85] & 68 [57, 78] \\
+\midrule
+Recognized: prompt & 13 [0, 38] & 11 [0, 28] & \\
+Recognized: baseline & 53 [28, 80] & 80 [56, 96] & \\
+Recognized: ours & 51 [22, 86] & 89 [73, 100] & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+\textbf{Two sources of side effects.} Changes to framing, clothes and photo style start in the first denoising steps, and the gate and the mask remove most of them. Aging happens inside
+the face and in later steps, where only the loss can act. This explains why the Concept Slider with our gate and mask keeps the photo but still ages the person.
+
+\textbf{Remaining age shift.} Our loss is computed for $t\le400$, but the slider is active from about $t=800$. The steps in between are trained only by $\mathcal{L}_{\mathrm{CS}}$, which
+may explain part of the remaining shift. The gate is fixed by hand. A learned gate would need a loss that also covers the early steps.
+
+\textbf{Evaluation.} Each slider was trained once, so we cannot report the variation between training runs. Age and expression classifiers are less reliable on strong expressions, and they
+disagree on some groups. The human study covers only 24 pairs per emotion, and its raters are a convenience sample. All results are for SD1.5 studio portraits with one prompt template and two gender words. We did not test other skin tones, ages or
+backgrounds separately.
+
+\textbf{Differences from our proposal.} We used KDEF instead of FACES, a SegFormer face parser instead of BiSeNet, and a fixed gate instead of a learned
+one. We added the color term, and we apply the mask only at inference. We did not run the ``calm'' prompt control or the prompt-switching baseline without a mask.
+
+\textbf{Responsible use.} All portraits in this paper are synthetic. We show no KDEF photos. A tool that changes the expression of a face can be misused on
+pictures of real people. Our slider works on generated portraits, and we did not test it on photos.
+
+\section{Conclusion}
+Emotion sliders age faces because nothing in their training looks at age. We added a loss on the decoded clean-image estimate and restricted the slider to the
+face and to the later denoising steps. At matched expression strength this removes about two thirds of the predicted age shift, from $+0.34$ to $+0.12$ groups for anger and
+from $+0.49$ to $+0.16$ for sadness, and a second age model confirms both reductions. Human raters also judged the baseline's face as the older one in 68\% of the choices. Sadness additionally needed a wording that the base model can draw. Women aged 45 and 65 still look older than in the neutral portrait, and
+the sad expression relies too much on the brow. A loss that covers the earlier steps and a better signal for the mouth are the most promising next steps.
+
+\section*{Code}
+The PyTorch implementation, configurations, seeds and evaluation scripts are at \url{https://github.com/husnua/CS485-project}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

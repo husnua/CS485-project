@@ -13,7 +13,7 @@ Stage 2  Vanilla Concept Sliders (angry, sad) = baseline    ─┤  ✅ done (te
 Stage 3  Loss terms (AU, identity, attributes, outside)     ─┘  ✅ done (+ face colour)
 Stage 4  New loss: retrain sliders with L_CS + new terms        ✅ done (A, AU×3, full)
 Stage 5  Face-only slider g(t)·M                                ✅ v1 (step gate + mask); learned g(t) open
-Stage 6  Full evaluation, ablations, human study                🟡 test angry+sad done; ablations on test, happy, human study open
+Stage 6  Full evaluation, ablations, human study                🟡 test angry+sad+happy, ablations and human study done; report in review
 Stage 7  Report → feedback → final report & presentation        🟡 draft in docs/report/draft.md; Overleaf open
 ```
 
@@ -126,7 +126,7 @@ Add terms one at a time, evaluate after each (this also produces the ablations):
 - [~] Test split done for the main rows (docs/findings/2026-11-25-test-angry.md); all methods × scales 0.5/1/1.5 × matched expression strength on the frozen test protocol
 - [ ] Ablations: each loss term, M, g(t)
 - [ ] Happy sanity check: our changes must not hurt happy (proposal §IV)
-- [ ] Human study: blind raters judge (a) is it sad/angry, (b) which face looks older (incl. 45-year-old men) — Google Forms, 15–20 raters, 3 methods (D11)
+- [x] Human study: blind raters judge (a) is it sad/angry, (b) which face looks older (incl. 45-year-old men) — Google Forms, target 60 raters (at least 30), 15 questions (D11 update); done 24 Dec with 46 raters: plain slider judged older in 68% [57, 78], `docs/human_study/results.md`
 - [ ] Final tables + qualitative figure grid
 - **Milestone M6:** results frozen.
 
