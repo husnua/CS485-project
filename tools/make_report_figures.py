@@ -162,9 +162,15 @@ def effect_table(d, out, reps=10000):
         for label, c, k, n in [("$\\Delta$age, ViT", "d_age_bin", 1, 2), ("$\\Delta$age, FairFace", "d_age2_bin", 1, 2), ("Recognized, ViT (points)", "recognized", 100, 1),
                                ("Recognized, HSEmotion (points)", "recognized2", 100, 1), ("Identity", "identity_cos", 1, 2), ("Skin $\\Delta E$", "skin_dE", 1, 1)]:
             m = (k * (A[c].astype(float) - B[c].astype(float))).unstack("seed").to_numpy()
-            bs = [np.nanmean(m[:, rng.integers(0, 30, 30)]) for _ in range(reps)]
+            draws = rng.integers(0, 30, (reps, 30))
+            bs = np.nanmean(m[:, draws], axis=(0, 2))
             f = lambda x: f"${x:+.{n}f}$"
             L.append(f"\\quad {label} & {f(np.nanmean(m))} [{f(np.percentile(bs, 2.5))}, {f(np.percentile(bs, 97.5))}] \\\\")
+            if c == "d_age_bin":
+                # Compare magnitudes per portrait with the same seed draws as signed age.
+                change = (A[c].abs() - B[c].abs()).unstack("seed").to_numpy()
+                lo, hi = np.percentile(np.nanmean(change[:, draws], axis=(0, 2)), [2.5, 97.5])
+                L.append(f"\\quad Absolute $\\Delta$age, ViT & {f(np.nanmean(change))} [{f(lo)}, {f(hi)}] \\\\")
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 

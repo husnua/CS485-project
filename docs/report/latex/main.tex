@@ -13,12 +13,20 @@
 % plain \input breaks \bottomrule after it
 \newcommand{\tabinput}[1]{\csname @@input\endcsname tables/#1.tex }
 
+\makeatletter
+\newcommand{\ps@reportpages}{%
+  \def\@oddhead{\hfil\normalfont\small\thepage}%
+  \let\@evenhead\@oddhead
+  \let\@oddfoot\@empty\let\@evenfoot\@empty}
+\makeatother
 \begin{document}
+\pagestyle{reportpages}
 \title{Angry, Not Older: Expression-Only Emotion Sliders for Text-to-Image Diffusion}
 \author{\IEEEauthorblockN{An{\i}l Keskin, Aral M\"uft\"uo\u{g}lu, H\"usn\"u Arkca, Utku G\"undo\u{g}du, Mehmet Dizdar}
 \IEEEauthorblockA{Department of Computer Engineering, Bilkent University\\
 Email: \{anil.keskin, aral.muftuoglu, husnu.arkca, utku.gundogdu, mehmet.dizdar\}@ug.bilkent.edu.tr}}
 \maketitle
+\thispagestyle{reportpages}
 
 \begin{abstract}
 When Stable Diffusion 1.5 is asked for an angry face, the person often looks older and the photo changes. When it is asked for a sad face, the
