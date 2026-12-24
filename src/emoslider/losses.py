@@ -1,4 +1,4 @@
-"""Loss-term registry for the new loss. **Add your term here** (issues #3 AU, #4 identity, #5 attributes/outside).
+"""Loss-term registry for the new loss: AU (#3), identity (#4), attributes and outside-face LPIPS (#5), face colour.
 
 A term is a class with
   setup(device)      load its (frozen) network once; called before training
@@ -23,7 +23,7 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 
-TERMS: dict[str, "Term"] = {}
+TERMS: dict[str, Term] = {}
 
 
 def register(name: str):
@@ -53,14 +53,7 @@ class OutsideL2(Term):
         return d.sum() / (out.sum() * 3 + 1e-6)
 
 
-# ------------------------------------------------------------------------------------------------- to do
-class _Todo(Term):
-    issue = ""
-
-    def setup(self, device="cuda", **opts):
-        raise NotImplementedError(f"this loss term is not implemented yet — see {self.issue}")
-
-
+# ---------------------------------------------------------------------------------------------- loss terms
 @register("face_color")
 class FaceColorTerm(Term):
     """Extra preservation term (not in the proposal; added after the KDEF slider changed skin tone, see
