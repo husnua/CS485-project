@@ -290,7 +290,7 @@ Concept Slider with our gate and mask. For sadness, baseline (iv) uses the same 
 \centering
 \includegraphics[width=0.94\textwidth]{grid_angry.jpg}
 \caption{Anger on the first test seed (1000) for all six subjects; the examples were not selected. The original Concept Slider changes lighting,
-framing and hair. With the gate and the mask the photo stays, but the face of the 45-year-old woman still ages. Our loss reduces this.}
+framing and hair. With the gate and the mask the photo stays, but the face of the 45-year-old woman still ages. Our slider reduces this.}
 \label{fig:angry}
 \end{figure*}
 
@@ -354,9 +354,9 @@ slider replaces the person and the skin tone. The last two rows use the wording 
 
 \subsection{Results per Subject}
 Table~\ref{tab:cells} shows where the improvement comes from. The pilot found the largest shifts for 45- and 65-year-old women. For these two groups our
-loss more than halves the shift of the baseline for anger, from $+1.17$ to $+0.45$ and from $+0.60$ to $+0.26$. For sadness it falls from $+1.42$ to $+0.55$ and from $+0.73$ to $+0.43$. All four shifts are
-still above zero. For 25-year-old men the loss does not help. For 45-year-old men the sad slider makes the face look younger ($-0.30$), so the low
-average also contains errors in opposite directions. Taking the absolute change for each of the 157 common pairs per emotion, the mean ViT shift falls from 0.46 to 0.36 bins for anger and from 0.54 to 0.39 for sadness.
+slider more than halves the shift of the baseline for anger, from $+1.17$ to $+0.45$ and from $+0.60$ to $+0.26$. For sadness it falls from $+1.42$ to $+0.55$ and from $+0.73$ to $+0.43$. All four shifts are
+still above zero. For 25-year-old men our slider does not help. For 45-year-old men the sad slider makes the face look younger ($-0.30$), so the low
+average also contains errors in opposite directions. On the 157 common pairs per emotion, the mean signed ViT age shift falls by 66\% for anger and 67\% for sadness. Counting shifts in either direction, the mean absolute change falls by 22\% for anger (0.46 to 0.36 bins) and 27\% for sadness (0.54 to 0.39).
 
 \begin{table}[t]
 \caption{\dage{} (ViT) per subject on the test set, 30 pairs per cell. CS: Concept Slider. $^{*}$/$^{\dagger}$: 95\% interval above/below zero.}
@@ -440,8 +440,7 @@ Recognized: ours & 51 [22, 86] & 89 [73, 100] & \\
 \end{table}
 
 \section{Discussion and Limitations}
-\textbf{Two sources of side effects.} Changes to framing, clothes and photo style start in the first denoising steps, and the gate and the mask remove most of them. Aging happens inside
-the face and in later steps, where only the loss can act. This explains why the Concept Slider with our gate and mask keeps the photo but still ages the person.
+\textbf{Two sources of side effects.} Changes to framing, clothes and photo style start in the first denoising steps, and the gate and the mask remove most of them. The gate and mask still allow changes inside the face. In our experiments the baseline often kept the framing and clothes but made the person look older.
 
 \textbf{Remaining age shift.} Our loss is computed for $t\le400$, but the slider is active from about $t=800$. The steps in between are trained only by $\mathcal{L}_{\mathrm{CS}}$, which
 may explain part of the remaining shift. The gate is fixed by hand. A learned gate would need a loss that also covers the early steps.
