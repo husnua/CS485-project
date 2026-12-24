@@ -35,7 +35,8 @@ def main():
     ap.add_argument("--n", type=int, default=8)
     ap.add_argument("--ratio", type=float, default=1.0, help="target |λ∇term| / |∇L_CS|")
     a = ap.parse_args()
-    cfg = {**DEFAULTS, **yaml.safe_load(open(a.config, encoding="utf-8"))}
+    with open(a.config, encoding="utf-8") as f:
+        cfg = {**DEFAULTS, **yaml.safe_load(f)}
     for v in cfg["xhat"]["terms"].values():  # probe every listed term with λ = 1
         if isinstance(v, dict):
             v["lambda"] = 1.0

@@ -162,7 +162,8 @@ def main():
     ap.add_argument("--out", required=True, help="checkpoint folder (outside git; Drive on Colab)")
     ap.add_argument("--steps", type=int, help="override steps (smoke test)")
     args = ap.parse_args()
-    cfg = yaml.safe_load(open(args.config, encoding="utf-8"))
+    with open(args.config, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
     if args.steps:
         cfg["steps"] = args.steps
         cfg["save_every"] = min(cfg.get("save_every", args.steps), args.steps)

@@ -45,7 +45,8 @@ SEARCH_SEEDS = 10  # first 10 validation seeds; the other 10 are only used by `c
 
 
 def load_cfg():
-    return yaml.safe_load(open(CONFIG, encoding="utf-8"))
+    with open(CONFIG, encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
 # ------------------------------------------------------------------------------------- expression / preservation scores
