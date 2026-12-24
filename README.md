@@ -6,7 +6,7 @@ Expression-only emotion sliders for Stable Diffusion 1.5 (CS485, Bilkent Univers
 
 We trained two LoRA sliders to change a portrait's expression while keeping the person's apparent age, identity and surroundings as close as possible to the neutral portrait.
 
-[Read the report (PDF)](docs/report/CS485-Angry-Not-Older_draftv3.pdf) · [LaTeX source](docs/report/latex/main.tex) · [Human study](docs/human_study/results.md) · [Proposal](docs/proposal.pdf)
+[Read the report (PDF)](docs/report/CS485-Angry-Not-Older_draftv4.pdf) · [LaTeX source](docs/report/latex/main.tex) · [Human study](docs/human_study/results.md) · [Proposal](docs/proposal.pdf)
 
 ## Test results
 
