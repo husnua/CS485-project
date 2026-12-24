@@ -2,7 +2,7 @@
 
 ## Status · 24 December 2026
 
-The experiments and human study are complete. The [IEEE report](docs/report/CS485-Angry-Not-Older_draftv3.pdf) builds locally in eight pages, including references.
+The experiments and human study are complete. The [IEEE report](docs/report/CS485-Angry-Not-Older_draftv4.pdf) builds locally in eight pages, including references.
 The [LaTeX source](docs/report/latex/main.tex) supersedes the earlier Markdown draft.
 
 ## Remaining delivery checks

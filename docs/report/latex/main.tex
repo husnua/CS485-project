@@ -306,7 +306,7 @@ framing and hair. With the gate and the mask the photo stays, but the face of th
 Table~\ref{tab:main} gives the main result and Fig.~\ref{fig:angry} shows examples. At 64\% recognition, our slider shifts the predicted age by $+0.12$
 groups, about a third of the shift of the Concept Slider with the same gate and mask ($+0.34$). FairFace gives the same order: $+0.00$ against $+0.18$.
 Table~\ref{tab:effect} compares the two sliders on the same portraits. The difference in age is clearly below zero with both age models, while
-the differences in recognition are small and their intervals include zero. Both anger sliders use the same gate and mask at inference, but only ours was trained with the gate. This comparison therefore includes the effect of training with the gate as well as the loss. A validation run without the training gate looks at the loss alone. With the gate but no mask at inference, a slider trained with our loss shifts age by $+0.21$ at 53\% recognition, against $+0.46$ at 57\% for the Concept Slider. This suggests that the loss itself reduces aging. These images come from another GPU type than those of Table~\ref{tab:gate}, where the same Concept Slider gives $+0.37$ at 48\%. Our slider also shifts age less than the
+the differences in recognition are small and their intervals include zero. Both anger sliders use the same gate and mask at inference, but only ours was trained with the gate. This comparison therefore includes the effect of training with the gate as well as the loss. A validation run in which neither slider was trained with the gate isolates the loss. With the gate but no mask at inference, a slider trained with our loss shifts age by $+0.21$ [0.12, 0.32] at 53\% recognition (scale 2), against $+0.46$ [0.33, 0.58] at 57\% for the Concept Slider (scale 1.5). This suggests that the loss itself reduces aging. These images come from another GPU type than those of Table~\ref{tab:gate}, where the same Concept Slider gives $+0.37$ at 48\%. Our slider also shifts age less than the
 word ``angry'' in the prompt, although its expression is recognized almost twice as often by the ViT.
 
 Aging is reduced but not removed. With the ViT, the most likely age group still moves older in 33 pairs and younger in 16 (sign test,
@@ -345,7 +345,7 @@ Our slider is recognized in 57\% (ViT) and 54\% (HSEmotion) of the images, keeps
 A Concept Slider with the same wording, gate and mask is recognized about equally often and keeps identity equally well, but it ages the face by $+0.49$. With our loss
 the shift is $+0.16$ (Table~\ref{tab:effect}, Fig.~\ref{fig:tradeoff}). Both sad sliders were trained with the gate. We used scale 1.5 for the baseline and 2.25 for ours to compare them at similar recognition rates.
 
-We ran our sad slider twice on the test seeds. The table shows the run on the same GPU type as its baseline. The first run, on another GPU type,
+We ran our sad slider twice on the test seeds. Table~\ref{tab:main} shows the run on the same GPU type as its baseline. The first run, on another GPU type,
 gave nearly the same values (recognition 53\%/57\%, identity 0.64, \dage{} $+0.17$ and $+0.09$).
 
 The expression is not perfect. The brow lowerer (AU4) rises by 1.9 points on the 0--5 scale of LibreFace (which is also part of our loss), while the inner brow raiser (AU1) and the lip corner depressor (AU15), which are typical of sadness,
@@ -466,7 +466,7 @@ pictures of real people. Our slider works on generated portraits, and we did not
 \section{Conclusion}
 The original emotion sliders often make faces look older, even when the prompt specifies the person's age. We added a loss on the decoded clean-image estimate and restricted the slider to the
 face and to the later denoising steps. At similar recognition rates this reduces the mean signed age shift by about two thirds, from $+0.34$ to $+0.12$ bins for anger and
-from $+0.49$ to $+0.16$ for sadness, and a second age model confirms both reductions. Human raters also judged the baseline's face as the older one in 68\% of the choices. Sadness additionally needed a wording that the base model can draw. Women aged 45 and 65 still look older than in the neutral portrait, and
+from $+0.49$ to $+0.16$ for sadness, and a second age model confirms both reductions. Counting younger and older predictions alike, the mean absolute shift falls by 22\% and 27\%. Human raters also judged the baseline's face as the older one in 68\% of the choices. Sadness additionally needed a wording that the base model can draw. Women aged 45 and 65 still look older than in the neutral portrait, and
 the sad expression relies too much on the brow. A loss that covers the earlier steps and a better signal for the mouth are the most promising next steps.
 
 \section*{Code}
