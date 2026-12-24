@@ -16,11 +16,10 @@ import torch
 import torch.nn.functional as F
 import yaml
 
-from . import losses as L
 from .lora import SliderNetwork
 from .protocol import load_protocol
 from .train_slider import DEFAULTS, encode, load_models, make_prompts
-from .xhat import XHatBatch, XHatLoss
+from .xhat import XHatLoss
 
 
 def grad_norm(loss, params):
@@ -89,7 +88,7 @@ def main():
         net.set_multiplier(0.0)
         print(f"iter {it} s={s:+.0f} " + " ".join(f"{k}={norms[k][-1]:.2e}" for k in norms), flush=True)
     base = np.mean(norms["L_CS"])
-    print("\nterm            value(mean)  |grad|(mean)  suggested λ (ratio %.2f)" % a.ratio)
+    print(f"\nterm            value(mean)  |grad|(mean)  suggested λ (ratio {a.ratio:.2f})")
     print(f"{'L_CS':15s} {'':11s}  {base:.3e}")
     for k in xl.terms:
         g = np.mean(norms[k])
