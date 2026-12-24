@@ -1,5 +1,8 @@
 # Report draft — Angry, Not Older: Expression-Only Emotion Sliders for Text-to-Image Diffusion
 
+> **Superseded (23 Dec):** the report is now written in [`latex/main.tex`](latex/main.tex); this file is kept for its notes.
+> Correction: the face mask M is applied only at inference; only the gate g(t) is also used in training.
+>
 > Working draft in Markdown so everyone can edit it in the repo; it moves to the IEEE double-column Overleaf
 > template (≤ 8 pages + references, D17) when the numbers are final. `[TODO]` = needs results or a decision.
 > Numbers marked *val* are validation-seed results; final tables use the frozen test seeds (D12).
@@ -32,7 +35,7 @@ reduces the age shift from +0.49 to +0.16.
   1. A measurement protocol (frozen seeds, same-seed references, age / expression / identity / outside-face /
      style / skin-tone metrics with held-out test models).
   2. A new loss on decoded x̂₀ with an action-unit term and four preservation terms.
-  3. A face-only slider architecture `g(t)·M` (time gate + face mask), used both in training and at inference.
+  3. A face-only slider architecture `g(t)·M` (time gate + face mask): the gate is used in training and at inference, the mask only at inference.
   4. Evidence that text sliders can express sadness when the wording is one the model can draw, and that image
      sliders carry dataset bias; with such a wording our method gives recognizable sadness while keeping identity
      and skin colour (Section 5.4, Limitations).

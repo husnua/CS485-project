@@ -99,6 +99,24 @@ step) only if time allows, as an extra.
 - Short intro text: anonymous, voluntary, all faces are AI-generated, no personal data collected.
 - Form ready by Sat 28; results can arrive after feedback (D16).
 
+*Update (23 Dec), before any answer:* shorter form for sharing online: one link, **15 questions**, six versions chosen by birth month.
+- 8 pairs per rater: the same face from the plain Concept Slider + g·M and from ours, at matched expression strength (4 angry, 4 sad) →
+  "Who looks older? A / B". Direct comparison instead of neutral vs. emotion, because it answers our main claim with fewer raters;
+  forced choice, because the pairs are very similar.
+- 6 single images (prompt, Concept Slider + g·M, ours × angry, sad) → "Which expression?". 1 check question (25 vs. 65 years); raters
+  who miss it are excluded.
+- Faces are drawn at random from the test seeds, only where a face is detected for every method; seed 1017 is left out (split picture
+  with two people).
+- **Target 60 raters, at least 30.** Simulated chance to show the effect if the plain slider is chosen as older in 60% / 65% of the
+  pairs: 48% / 86% with 30 raters, 71% / 97% with 60.
+- Tools: `src/emoslider/human_study.py`, `tools/create_human_study_form.gs`; answer key `docs/human_study/key.csv` (do not show it to
+  raters). `sad_study.py` / `create_study_forms.gs` used the old sad slider and are not used for this study.
+
+*Result (24 Dec):* stopped at **46 raters** (45 used, 1 missed the check question), below the target of 60 but above the minimum of 30. The answers were
+analysed once, with the rules fixed before. The plain slider's face is judged older in **68% [57, 78]** of the choices (sad 71% [56, 85]; angry 65% [49, 79],
+which includes 50%). More raters would hardly help: the uncertainty comes mostly from the 48 faces (simulated interval with 60 raters: [58, 78]).
+Files: `docs/human_study/results.md`, `answers.csv` (anonymous), `answers_long.csv`.
+
 **D12 — Frozen seed protocol.**
 *Decision (24 Nov):* Yes. Written to [`configs/test_protocol.yaml`](configs/test_protocol.yaml): test seeds 1000–1029,
 validation seeds 2000–2019, training seeds 10000+; pilot seeds 0–9 reused nowhere new. Nobody tunes on test.
