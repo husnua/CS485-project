@@ -34,7 +34,7 @@ train_genders: [woman, man]
 models:
   test:
     age_primary: nateraw/vit-age-classifier
-    age_second: MiVOLO            # fallback: FairFace
+    age_second: FairFace ViT (dima806/fairface_age_image_detection)   # MiVOLO was planned (D6)
     expression_primary: trpakov/vit-face-expression
     expression_second: HSEmotion
     identity: facenet-pytorch InceptionResnetV1 (vggface2)
@@ -42,6 +42,7 @@ models:
     action_units: LibreFace       # also reported at test time, marked "used in training"
     identity: ArcFace
     attributes: our CelebA classifier (Young, Male, Gray_Hair, Receding_Hairline, No_Beard)
-    face_parsing: BiSeNet         # also used to build M at inference (D10) and LPIPS-outside-face at test
+    face_parsing: SegFormer (jonathandinu/face-parsing)   # BiSeNet was planned (D19); also builds M at inference
+                                                          # (D10) and LPIPS-outside-face at test
 
 expression_match_target: 0.6      # D13: mean target-emotion prob. (primary classifier) on validation seeds

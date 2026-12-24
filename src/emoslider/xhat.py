@@ -13,6 +13,7 @@ Terms get an `XHatBatch` (see below): x_on / x_off images, face crops, the face 
 """
 from __future__ import annotations
 
+import os
 import random
 from dataclasses import dataclass, field
 
@@ -21,6 +22,7 @@ import torch.nn.functional as F
 
 from . import losses as L
 from .train_data import PortraitSet
+from .train_slider import encode
 
 
 @dataclass
@@ -78,8 +80,6 @@ class XHatLoss:
         x = cfg["xhat"]
         self.cfg = x
         self.target_emotion = cfg.get("target_emotion", "angry")
-        import os
-
         # paths may use environment variables, e.g. ${CS485_PORTRAITS} (local vs. Colab)
         self.data = PortraitSet(os.path.expandvars(x["cache"]))
         if len(self.data) == 0:
@@ -110,12 +110,6 @@ class XHatLoss:
         for name in self.terms:
             L.TERMS[name].setup(device=device, **self.term_opts[name])  # loads its network once
 
-    def _encode(self, texts):
-        ids = self.tok(texts, padding="max_length", max_length=self.tok.model_max_length, truncation=True,
-                       return_tensors="pt").input_ids.to(self.device)
-        with torch.no_grad():
-            return self.te(ids)[0]
-
     def decode(self, z: torch.Tensor) -> torch.Tensor:
         x = self.vae.decode(z / self.vae.config.scaling_factor).sample
         return x.float().clamp(-1, 1)
@@ -126,7 +120,7 @@ class XHatLoss:
         idx = self.rng.sample(range(len(self.data)), self.bs)
         b = self.data.batch(idx, self.device)
         x0 = b["latents"].to(self.dtype)
-        cond = self._encode(b["prompts"])
+        cond = encode(self.tok, self.te, b["prompts"], self.device)
         t = torch.randint(self.t_min, self.t_max + 1, (self.bs,), device=self.device)
         a = self.alphas[t].view(-1, 1, 1, 1).to(torch.float32)
         noise = torch.randn_like(x0, dtype=torch.float32)
