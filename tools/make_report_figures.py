@@ -117,7 +117,7 @@ def main_table(p, out):
 def ablation_table(p, out):
     rows = [("Full method", "new_angry_gM"), ("no mask $M$", "new_angry_g"), ("no gate $g$", "new_angry_M"), ("no gate, no mask", "new_angry"), ("no attributes", "new_angry_gM_no_attr"),
             ("no action units", "new_angry_gM_no_au"), ("no identity", "new_angry_gM_no_id"), ("no background", "new_angry_gM_no_lpips"), ("no face color", "new_angry_gM_no_color"),
-            ("none of the five terms", "vanilla_angry_g5M")]
+            ("vanilla training", "vanilla_angry_g5M")]
     L = []
     for label, n in rows:
         r = sel(p, n, 2.0).iloc[0]

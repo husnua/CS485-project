@@ -4,12 +4,28 @@ Expression-only emotion sliders for Stable Diffusion 1.5 (CS485, Bilkent Univers
 
 **Team:** Anıl Keskin, Aral Müftüoğlu, Hüsnü Arkca, Utku Gündoğdu, Mehmet Dizdar
 
-**Goal:** Improve Concept Sliders on SD1.5 so that an *angry* and a *sad* slider change only the facial
-expression — not age, identity, hair, clothes or photo style — and so that the sad slider actually produces sad faces.
-Details: [docs/proposal.pdf](docs/proposal.pdf).
+We trained two LoRA sliders to change a portrait's expression while keeping the person's apparent age, identity and surroundings as close as possible to the neutral portrait.
 
-Course guideline: final report in IEEE double-column format (Overleaf), ≤ 8 pages + references, with abstract and
-literature review; code in PyTorch (this repo). See DECISIONS.md D17.
+[Read the report (PDF)](docs/report/angry_not_older_report_draft.pdf) · [LaTeX source](docs/report/latex/main.tex) · [Human study](docs/human_study/results.md) · [Proposal](docs/proposal.pdf)
+
+## Test results
+
+Each row compares a Concept Slider with our slider. Both use the same time gate and face mask at inference.
+
+| Expression | Scale (baseline → ours) | ViT recognition | Mean signed age shift (bins) | Mean absolute age shift (bins) |
+|---|---|---|---|---|
+| [Anger](configs/sliders/new_angry_g.yaml) | 2 → 2 | 64% → 64% | +0.34 → +0.12 | 0.46 → 0.36 |
+| [Sadness](configs/sliders/new_sad_text_g.yaml) | 1.5 → 2.25 | 61% → 57% | +0.49 → +0.16 | 0.54 → 0.39 |
+
+Recognition uses all 180 portraits per emotion. Signed shifts follow Table IV and use each method's detected pairs.
+On the 157 pairs per emotion with valid age estimates for both methods, the mean signed shift fell by 66% for anger and 67% for sadness.
+Counting both younger and older predictions as changes, the reductions were 22% and 27%.
+
+Only our anger slider used the gate during training, so the anger comparison cannot isolate the effect of the loss.
+Both sadness sliders used the training gate and the phrase “weeping, sorrowful”. The [validation search](docs/findings/2026-12-23-sad-search.md) explains why we chose it.
+
+In the blind study, 45 raters chose the baseline portrait as older in 68% of 360 comparisons (95% CI 57–78%).
+For anger alone the interval included 50% (49–79%).
 
 ## Documents
 
@@ -23,7 +39,8 @@ literature review; code in PyTorch (this repo). See DECISIONS.md D17.
 
 ```
 configs/     training / evaluation configs (yaml)
-docs/        proposal, findings log, report drafts
+docs/        proposal, findings, human study, IEEE report and source
+tools/       experiment scripts and report figures
 notebooks/   Colab notebooks (commit with outputs cleared)
 src/         reusable code: generation, evaluation metrics, losses, slider training
 ```
@@ -53,7 +70,7 @@ python -m emoslider.evaluate --out OUT
 
 `OUT` / `CKPT` live outside git (Drive on Colab). One `OUT` folder = one split and one dtype.
 
-### Independent sadness evaluation
+### Earlier KDEF pilot and independent sadness evaluation
 
 Use the existing `test_colab` folder from the shared Drive with its original `metadata.csv` and
 generated images for `reference`, `prompt_sad`, `image_sad` (1.5) and `new_sad_A` (2.0).
@@ -72,11 +89,9 @@ the fraction of all portraits classified as sad. Undetected faces count as unrec
 The model runs locally with OpenCV DNN using the authors' RGB preprocessing.
 [HSEmotion inference code](https://github.com/av-savchenko/hsemotion-onnx/blob/main/hsemotion_onnx/facial_emotions.py).
 
-The study command creates two form versions with 20 sadness-section questions each. Use the images
-and `questions.csv` in A and B when building the corresponding Google Forms. Keep `private_key.csv`
-with the organizers. Each version has 9 edited-expression items, 2 neutral controls and 9
-age comparisons. Combine with the angry section for the full D11 study, use a neutral title,
-disable email collection, and split 15–20 volunteers across versions (at least 7 per version).
+The study command creates the two 20-question versions of the early sadness pilot.
+The [reported study](docs/human_study/results.md) used six versions with 15 questions each.
+Of 46 responses, 45 passed the check question.
 
 ### Sadness expression transfer experiment
 
@@ -110,16 +125,20 @@ the corrected portraits and a per-image `scores.csv`.
 | `src/emoslider/train_image_slider.py` | image-based slider from neutral/emotion pairs of the same person (KDEF, D9) — keep KDEF local, never share it |
 | `src/emoslider/au.py`, `arcface.py`, `train_attr.py` | training-only networks of the loss: LibreFace AU, ArcFace IR101, CelebA attribute classifier |
 | `src/emoslider/probe_grads.py` | gradient norm of every loss term on the slider → λ |
-| `src/emoslider/losses.py` | **loss-term registry — add AU / identity / attribute / LPIPS terms here** (issues #3–#5) |
+| `src/emoslider/losses.py` | AU, identity, attributes, outside-face LPIPS and face color terms |
 
-### Adding a loss term (issues #3, #4, #5)
+### Training our sliders
 
-1. Implement the class in `src/emoslider/losses.py` (replace the `_Todo` stub): `setup(device)` loads the frozen
-   network, `__call__(b)` returns a scalar from `b.x_on` / `b.x_off` / `b.crops(224)` / `b.masks`.
-2. Build the portrait cache once: `python -m emoslider.train_data --out CACHE --n 400`
-3. Set its λ in `configs/sliders/new_angry_example.yaml` (`xhat.terms`) and run a short test:
-   `python -m emoslider.train_slider --config configs/sliders/new_angry_example.yaml --out CKPT --steps 20`
-   — the log shows `loss_<term>` and peak memory.
+Build the neutral portrait cache with `python -m emoslider.train_data --out CACHE --n 400`.
+Set `CS485_PORTRAITS` to the cache directory and `CS485_ATTR_CKPT` to the trained attribute classifier checkpoint.
+With the loss networks available, run:
+
+```bash
+python -m emoslider.train_slider --config configs/sliders/new_angry_g.yaml --out CKPT
+python -m emoslider.train_slider --config configs/sliders/new_sad_text_g.yaml --out CKPT
+```
+
+For the 25-step evaluation, generate the neutral references first and use `--slider-start 5 --face-mask` with the scales above.
 
 ## Running long jobs on Colab (queue)
 
