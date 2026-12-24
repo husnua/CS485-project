@@ -12,6 +12,8 @@ Still open: official dates of the final report and presentation.
 
 **D2 — Repo access.** Repo is private (`husnua/CS485-project`).
 *Decision (24 Nov):* Hüsnü adds collaborators. Public-at-the-end: decide later.
+*Update (24 Dec):* the repository is **public** (GitHub lists it as made public on 24 Nov). Links to the shared
+Drive folders in this repository are visible to everyone, so KDEF and anything derived from it must stay out of them (D9).
 
 **D3 — Where large files live.**
 *Decision (24 Nov):* Images and datasets on the shared **Google Drive**. Checkpoints: Drive during the sprint
@@ -55,6 +57,8 @@ unfinished on Sunday is reported as "in progress / after feedback".
   Primary stays `trpakov/vit-face-expression` (pilot).
 - *Why:* both are pip-installable, PyTorch, trained on different data than the primary models, so they give a real
   second opinion; MiVOLO gives continuous age, which is more sensitive than 10-year bins.
+*Update (24 Dec):* MiVOLO was not used. The second age model is the FairFace fallback
+(`dima806/fairface_age_image_detection`, `evaluate.py`), which uses the same decade bins as the primary ViT.
 
 **D7 — Identity model for testing.**
 *Decision (24 Nov):* **FaceNet** (`facenet-pytorch`, InceptionResnetV1 pretrained on VGGFace2). Report cosine
