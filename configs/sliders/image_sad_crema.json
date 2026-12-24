@@ -1,0 +1,422 @@
+{
+  "name": "image_sad_train_both_full_crema",
+  "target_emotion": "sad",
+  "prompt": "a photo of a person, facial expression",
+  "rank": 4,
+  "alpha": 1.0,
+  "train_method": "noxattn",
+  "lr": 0.0002,
+  "steps": 1000,
+  "scale_min": 1.0,
+  "scale_max": 1.0,
+  "t_min": 0,
+  "t_max": 999,
+  "save_every": 250,
+  "seed": 0,
+  "dtype": "bfloat16",
+  "gradient_checkpointing": true,
+  "resolution": 512,
+  "face_pad": 1.0,
+  "pairs": [
+    {
+      "neutral": "data/full/midpoint_v1/1001_IWL_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1001_IWL_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1001_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1001_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1002_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1002_IEO_SAD_LO.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1003_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1003_IEO_SAD_LO.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1003_WSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1003_WSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1004_DFA_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1004_DFA_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1004_IOM_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1004_IOM_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1006_TAI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1006_TAI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1006_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1006_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1007_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1007_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1007_WSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1007_WSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1008_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1008_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1008_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1008_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1009_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1009_IEO_SAD_MD.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1009_ITS_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1009_ITS_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1011_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1011_IEO_SAD_MD.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1011_MTI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1011_MTI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1012_MTI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1012_MTI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1012_TIE_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1012_TIE_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1013_IWL_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1013_IWL_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1013_TAI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1013_TAI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1015_DFA_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1015_DFA_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1015_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1015_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1016_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1016_IEO_SAD_LO.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1016_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1016_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1021_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1021_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1022_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1022_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1022_TIE_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1022_TIE_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1023_ITS_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1023_ITS_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1024_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1024_IEO_SAD_MD.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1024_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1024_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1027_MTI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1027_MTI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1027_TIE_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1027_TIE_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1029_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1029_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1029_TAI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1029_TAI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1030_IWL_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1030_IWL_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1030_MTI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1030_MTI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1031_TIE_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1031_TIE_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1033_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1033_IEO_SAD_LO.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1033_WSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1033_WSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1034_DFA_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1034_DFA_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1034_TAI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1034_TAI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1035_IOM_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1035_IOM_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1035_MTI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1035_MTI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1036_IOM_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1036_IOM_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1036_ITS_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1036_ITS_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1037_IOM_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1037_IOM_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1037_TAI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1037_TAI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1038_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1038_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1038_TIE_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1038_TIE_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1039_MTI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1039_MTI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1039_WSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1039_WSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1042_IWW_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1042_IWW_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1042_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1042_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1043_DFA_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1043_DFA_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1043_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1043_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1044_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1044_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1044_IWL_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1044_IWL_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1048_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1048_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1048_IWW_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1048_IWW_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1049_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1049_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1050_TAI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1050_TAI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1054_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1054_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1056_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1056_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1056_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1056_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1057_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1057_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1058_IWL_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1058_IWL_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1058_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1058_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1060_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1060_IEO_SAD_MD.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1061_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1061_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1061_MTI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1061_MTI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1062_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1062_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1062_IWL_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1062_IWL_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1063_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1063_IEO_SAD_MD.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1063_IWL_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1063_IWL_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1067_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1067_IEO_SAD_LO.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1069_TIE_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1069_TIE_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1069_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1069_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1071_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1071_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1071_WSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1071_WSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1073_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1073_IEO_SAD_LO.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1073_IOM_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1073_IOM_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1075_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1075_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1075_WSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1075_WSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1076_IWL_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1076_IWL_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1076_TIE_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1076_TIE_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1077_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1077_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1078_ITS_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1078_ITS_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1078_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1078_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1080_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1080_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1080_IWW_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1080_IWW_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1082_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1082_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1082_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1082_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1083_ITH_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1083_ITH_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1083_WSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1083_WSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1084_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1084_IEO_SAD_LO.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1084_TSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1084_TSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1085_WSI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1085_WSI_SAD_XX.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1091_IEO_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1091_IEO_SAD_HI.png"
+    },
+    {
+      "neutral": "data/full/midpoint_v1/1091_TAI_NEU_XX.png",
+      "emotion": "data/full/midpoint_v1/1091_TAI_SAD_XX.png"
+    }
+  ]
+}
