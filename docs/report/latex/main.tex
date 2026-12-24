@@ -36,7 +36,7 @@ identity, age-related attributes, background and skin color. A time gate and a f
 face. On 180 held-out portrait pairs per method, at the same ViT recognition rate for anger (64\%), our slider shifts the predicted age by $+0.12$ age
 bins, against $+0.34$ for a Concept Slider with the same gate and mask at inference. For sadness the shift falls from $+0.49$ to $+0.16$ at similar recognition,
 once the slider is trained with a wording that the model can draw. A second age model confirms both reductions.
-In a blind study, 45 raters judged the face from the Concept Slider as the older one in 68\% of the choices (95\% interval 57--78\%).
+In a blind study, 45 raters judged the face from the Concept Slider as the older one in 68\% of the choices (95\% interval 57--78\%), but the interval for anger alone includes 50\%.
 \end{abstract}
 
 \section{Introduction}
@@ -269,7 +269,7 @@ rates. The scales of the anger and sadness sliders were fixed on validation seed
 
 \begin{table*}[t]
 \caption{Test set results (180 pairs per row). Recognized: ViT / HSEmotion, in \%. \dage: change in age bins with 95\% intervals, closer to
-zero is better. LPIPS: change outside the face. B/W: switches to black and white, in \%. In the anger and sadness blocks, the last two rows are compared at matched recognition.}
+zero is better. LPIPS: change outside the face. B/W: switches to black and white, in \%. In the anger and sadness blocks, the last two rows are compared at matched recognition. The Concept Slider + \gM{} was trained with the gate for sadness but not for anger.}
 \label{tab:main}
 \centering\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lcccccccc}
@@ -306,7 +306,7 @@ framing and hair. With the gate and the mask the photo stays, but the face of th
 Table~\ref{tab:main} gives the main result and Fig.~\ref{fig:angry} shows examples. At 64\% recognition, our slider shifts the predicted age by $+0.12$
 groups, about a third of the shift of the Concept Slider with the same gate and mask ($+0.34$). FairFace gives the same order: $+0.00$ against $+0.18$.
 Table~\ref{tab:effect} compares the two sliders on the same portraits. The difference in age is clearly below zero with both age models, while
-the differences in recognition are small and their intervals include zero. Both anger sliders use the same gate and mask at inference, but only ours was trained with the gate. This comparison therefore includes the effect of training with the gate as well as the loss. Our slider also shifts age less than the
+the differences in recognition are small and their intervals include zero. Both anger sliders use the same gate and mask at inference, but only ours was trained with the gate. This comparison therefore includes the effect of training with the gate as well as the loss. A validation run without the training gate looks at the loss alone. With the gate but no mask at inference, a slider trained with our loss shifts age by $+0.21$ at 53\% recognition, against $+0.46$ at 57\% for the Concept Slider. This suggests that the loss itself reduces aging. These images come from another GPU type than those of Table~\ref{tab:gate}, where the same Concept Slider gives $+0.37$ at 48\%. Our slider also shifts age less than the
 word ``angry'' in the prompt, although its expression is recognized almost twice as often by the ViT.
 
 Aging is reduced but not removed. With the ViT, the most likely age group still moves older in 33 pairs and younger in 16 (sign test,
@@ -425,7 +425,7 @@ faces. They are wide mainly because the faces differ: in a simulation, 60 instea
 
 \textbf{Age.} Raters chose the baseline's face as the older one in 68\% of the 360 choices (Table~\ref{tab:human}), where 50\% means no difference. The effect is
 clear for sadness (71\%). For anger alone it points in the same direction (65\%), but the interval just includes 50\%. The majority of the raters agrees with the sign of the
-ViT difference in 39 of the 48 pairs. As in Table~\ref{tab:cells}, the benefit is largest for 65-year-old women (94\%), and there is none for 25-year-old men (42\%).
+ViT difference in 39 of the 48 pairs. The benefit is largest for 65-year-old women (94\%), whereas the ViT shows the largest one for 45-year-old women (Table~\ref{tab:cells}). There is none for 25-year-old men (42\%).
 
 \textbf{Expression.} People recognized sadness in 89\% of the answers for our slider, against 11\% for the word ``sad'', and called our sad faces angry in only 4\%. Anger was harder: 51\% for our slider and 53\% for the
 baseline, against 13\% for the prompt. We see no loss of expression against the baseline, but with six faces per method this comparison is coarse.
